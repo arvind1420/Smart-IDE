@@ -2,6 +2,8 @@
 
 Smart IDE is VS Code with an AI assistant called **Smart AI** built in. It chats about your code, edits it in place, and runs agent tasks that change files and run commands for you, with whichever model you choose: Claude, OpenAI, Gemini, OpenRouter, or models that run on your own computer with Ollama. Everything you know from VS Code still works, including your extensions and settings.
 
+> **Early beta.** Smart IDE is for individual developers, for personal and non-commercial use only, until 30 June 2027. Commercial use of any kind, including work for an employer, a client or any business, is strictly prohibited. By downloading or using it you agree to the [Smart IDE Early Beta License](LICENSE.txt).
+
 ## Download
 
 **[Download Smart IDE for Windows](https://github.com/arvind1420/Smart-IDE/releases/latest/download/SmartIDESetup.exe)** (64-bit, about 300 MB)
