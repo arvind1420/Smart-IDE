@@ -6,7 +6,7 @@ Smart IDE is VS Code with an AI assistant called **Smart AI** built in. It chats
 
 ## Download
 
-**[Download Smart IDE for Windows](https://github.com/arvind1420/Smart-IDE/releases/latest/download/SmartIDESetup.exe)** (64-bit, about 300 MB)
+**[Download Smart IDE for Windows](https://github.com/arvind1420/Smart-IDE/releases/latest/download/SmartIDESetup.exe)** (64-bit, about 240 MB)
 
 **[Download Smart IDE for Mac](https://github.com/arvind1420/Smart-IDE/releases/latest/download/SmartIDE-darwin-arm64.zip)** (Apple silicon: M1 and later, about 300 MB). *New: the Mac version hasn't been widely tested yet.*
 

@@ -26,5 +26,12 @@
 		"timestamp": 1797696414267,
 		"sha256hash": "8bd95f0083166d0afa3ad353005f8c82e5b3063defcccf0a2b391aea261b3046",
 		"url": "https://github.com/arvind1420/Smart-IDE/releases/download/v1.148.0-22e28d66/SmartIDESetup.exe"
+	},
+	{
+		"commit": "c842a0667beede382080676de14bd1afb4419fe9",
+		"productVersion": "1.148.0",
+		"timestamp": 1797857757322,
+		"sha256hash": "a4da3a171e298ab17c74f6dcaa0d0379a53ed5d6bcc8976c057884260dd1e9e0",
+		"url": "https://github.com/arvind1420/Smart-IDE/releases/download/v1.148.0-c842a066/SmartIDESetup.exe"
 	}
 ]
