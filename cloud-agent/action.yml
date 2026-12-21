@@ -1,0 +1,39 @@
+name: Smart AI cloud agent
+description: Runs the Smart AI agent on a task with your own model key, then pushes the change to a new branch and opens a pull request for you to review.
+author: Smart IDE
+
+inputs:
+  provider:
+    description: anthropic, openai (or any OpenAI-compatible service with base-url) or gemini.
+    default: anthropic
+  model:
+    description: The model the agent uses, for example claude-opus-5-5.
+    required: true
+  api-key:
+    description: The model's key. Pass it from a repository secret.
+    required: false
+  base-url:
+    description: The model service's address, for a gateway or a self-hosted OpenAI-compatible server.
+    required: false
+  allow:
+    description: Commands the agent may run without asking, one per line (prefixes, such as npm test). Anything else is refused.
+    required: false
+  label:
+    description: The issue label that starts the agent.
+    default: smart-ai
+  dry-run:
+    description: Print the change and the pull request in the log instead of pushing.
+    default: 'false'
+  github-token:
+    description: The token used to push the branch, open the pull request and comment on the issue.
+    default: ${{ github.token }}
+
+outputs:
+  branch:
+    description: The branch with the agent's change.
+  pull-request:
+    description: The pull request's address.
+
+runs:
+  using: node24
+  main: index.js
