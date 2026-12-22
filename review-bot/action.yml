@@ -15,8 +15,11 @@ inputs:
   base-url:
     description: The model service's address, for a gateway or a self-hosted OpenAI-compatible server.
     required: false
+  mode:
+    description: What to look for. review is problems in general, security is only vulnerabilities someone could exploit, all is both (two requests).
+    default: review
   min-severity:
-    description: Comment only on findings at or above this severity (low, medium or high).
+    description: Comment only on findings at or above this severity (low, medium, high or critical; only security findings can be critical).
     default: low
   max-files:
     description: Skip pull requests that change more files than this.
@@ -24,6 +27,9 @@ inputs:
   rules-files:
     description: The project's rule files, read from the base branch and given to the reviewer. Comma-separated.
     default: .smartide/rules.md,AGENTS.md
+  security-rules-files:
+    description: The team's security rules, what else to look for and which risks are accepted, read from the base branch for the security review. Comma-separated.
+    default: .smartide/security.md
   dry-run:
     description: Print the review in the job's log instead of posting it.
     default: 'false'
@@ -34,6 +40,8 @@ inputs:
 outputs:
   findings:
     description: How many comments the review has.
+  security-findings:
+    description: How many of them are vulnerabilities.
 
 runs:
   using: node24

@@ -38,8 +38,8 @@ var __toESM = (mod, isNodeMode, target) => (target = mod != null ? __create(__ge
 ));
 
 // src/util.ts
-function joinUrl(base, path15) {
-  return base.replace(/\/+$/, "") + "/" + path15.replace(/^\/+/, "");
+function joinUrl(base, path17) {
+  return base.replace(/\/+$/, "") + "/" + path17.replace(/^\/+/, "");
 }
 function isLoopbackHost(hostname3) {
   const host2 = hostname3.replace(/^\[|\]$/g, "").toLowerCase();
@@ -120,8 +120,8 @@ function globToRegExp(glob) {
   return new RegExp(`^${anywhere ? "(?:.*/)?" : ""}${re}$`, "i");
 }
 function matchesAnyGlob(relativePath2, globs) {
-  const path15 = relativePath2.replace(/\\/g, "/");
-  return globs.some((g) => g.test(path15));
+  const path17 = relativePath2.replace(/\\/g, "/");
+  return globs.some((g) => g.test(path17));
 }
 function extractErrorMessage(text) {
   try {
@@ -223,14 +223,17 @@ var init_types = __esm({
       /**
        * @param status The HTTP status, when the server answered.
        * @param unavailable The model could not be reached or did not answer in time, so it is down or overloaded for now.
+       * @param noQuota The key has no quota at all for the model, so waiting won't help.
        */
-      constructor(message, status, unavailable = false) {
+      constructor(message, status, unavailable = false, noQuota = false) {
         super(message);
         this.status = status;
         this.unavailable = unavailable;
+        this.noQuota = noQuota;
       }
       status;
       unavailable;
+      noQuota;
     };
   }
 });
@@ -337,10 +340,10 @@ async function* postLines(url, headers, body, network, token) {
         await sleep(delay, token);
         continue;
       }
-      throw new ProviderError(`HTTP ${response.status} from ${host2}: ${extractErrorMessage(text)}`, response.status);
+      throw new ProviderError(`HTTP ${response.status} from ${host2}: ${extractErrorMessage(text)}`, response.status, false, quotaIsZero);
     }
     const reader = response.body.getReader();
-    const decoder2 = new TextDecoder();
+    const decoder3 = new TextDecoder();
     let buffer = "";
     try {
       while (!token.isCancellationRequested) {
@@ -349,7 +352,7 @@ async function* postLines(url, headers, body, network, token) {
         if (done) {
           break;
         }
-        buffer += decoder2.decode(value, { stream: true });
+        buffer += decoder3.decode(value, { stream: true });
         let newline;
         while ((newline = buffer.indexOf("\n")) >= 0) {
           const line = buffer.slice(0, newline).replace(/\r$/, "");
@@ -357,7 +360,7 @@ async function* postLines(url, headers, body, network, token) {
           yield line;
         }
       }
-      buffer += decoder2.decode();
+      buffer += decoder3.decode();
       if (buffer.length && !token.isCancellationRequested) {
         yield buffer;
       }
@@ -1147,8 +1150,8 @@ function encodeUTF8(str2) {
   return (encodeUTF8_ ?? (encoder = new globalThis.TextEncoder(), encodeUTF8_ = encoder.encode.bind(encoder)))(str2);
 }
 function decodeUTF8(bytes) {
-  let decoder2;
-  return (decodeUTF8_ ?? (decoder2 = new globalThis.TextDecoder(), decodeUTF8_ = decoder2.decode.bind(decoder2)))(bytes);
+  let decoder3;
+  return (decodeUTF8_ ?? (decoder3 = new globalThis.TextDecoder(), decodeUTF8_ = decoder3.decode.bind(decoder3)))(bytes);
 }
 var encodeUTF8_, decodeUTF8_;
 var init_bytes = __esm({
@@ -2141,17 +2144,17 @@ var init_stainless_helper_header = __esm({
 function encodeURIPath(str2) {
   return str2.replace(/[^A-Za-z0-9\-._~!$&'()*+,;=:@]+/g, encodeURIComponent);
 }
-var EMPTY, createPathTagFunction, path12;
+var EMPTY, createPathTagFunction, path14;
 var init_path = __esm({
   "../../node_modules/.pnpm/@anthropic-ai+sdk@0.82.0_zod@4.4.3/node_modules/@anthropic-ai/sdk/internal/utils/path.mjs"() {
     init_error();
     EMPTY = /* @__PURE__ */ Object.freeze(/* @__PURE__ */ Object.create(null));
-    createPathTagFunction = (pathEncoder = encodeURIPath) => function path15(statics, ...params) {
+    createPathTagFunction = (pathEncoder = encodeURIPath) => function path17(statics, ...params) {
       if (statics.length === 1)
         return statics[0];
       let postPath = false;
       const invalidSegments = [];
-      const path16 = statics.reduce((previousValue, currentValue, index) => {
+      const path18 = statics.reduce((previousValue, currentValue, index) => {
         if (/[?#]/.test(currentValue)) {
           postPath = true;
         }
@@ -2168,7 +2171,7 @@ var init_path = __esm({
         }
         return previousValue + currentValue + (index === params.length ? "" : encoded);
       }, "");
-      const pathOnly = path16.split(/[?#]/, 1)[0];
+      const pathOnly = path18.split(/[?#]/, 1)[0];
       const invalidSegmentPattern = /(?<=^|\/)(?:\.|%2e){1,2}(?=\/|$)/gi;
       let match;
       while ((match = invalidSegmentPattern.exec(pathOnly)) !== null) {
@@ -2189,12 +2192,12 @@ var init_path = __esm({
         }, "");
         throw new AnthropicError(`Path parameters result in path with invalid segments:
 ${invalidSegments.map((e) => e.error).join("\n")}
-${path16}
+${path18}
 ${underline}`);
       }
-      return path16;
+      return path18;
     };
-    path12 = /* @__PURE__ */ createPathTagFunction(encodeURIPath);
+    path14 = /* @__PURE__ */ createPathTagFunction(encodeURIPath);
   }
 });
 
@@ -2243,7 +2246,7 @@ var init_files = __esm({
        */
       delete(fileID, params = {}, options) {
         const { betas } = params ?? {};
-        return this._client.delete(path12`/v1/files/${fileID}`, {
+        return this._client.delete(path14`/v1/files/${fileID}`, {
           ...options,
           headers: buildHeaders([
             { "anthropic-beta": [...betas ?? [], "files-api-2025-04-14"].toString() },
@@ -2266,7 +2269,7 @@ var init_files = __esm({
        */
       download(fileID, params = {}, options) {
         const { betas } = params ?? {};
-        return this._client.get(path12`/v1/files/${fileID}/content`, {
+        return this._client.get(path14`/v1/files/${fileID}/content`, {
           ...options,
           headers: buildHeaders([
             {
@@ -2289,7 +2292,7 @@ var init_files = __esm({
        */
       retrieveMetadata(fileID, params = {}, options) {
         const { betas } = params ?? {};
-        return this._client.get(path12`/v1/files/${fileID}`, {
+        return this._client.get(path14`/v1/files/${fileID}`, {
           ...options,
           headers: buildHeaders([
             { "anthropic-beta": [...betas ?? [], "files-api-2025-04-14"].toString() },
@@ -2347,7 +2350,7 @@ var init_models = __esm({
        */
       retrieve(modelID, params = {}, options) {
         const { betas } = params ?? {};
-        return this._client.get(path12`/v1/models/${modelID}?beta=true`, {
+        return this._client.get(path14`/v1/models/${modelID}?beta=true`, {
           ...options,
           headers: buildHeaders([
             { ...betas?.toString() != null ? { "anthropic-beta": betas?.toString() } : void 0 },
@@ -3814,7 +3817,7 @@ var init_batches = __esm({
        */
       retrieve(messageBatchID, params = {}, options) {
         const { betas } = params ?? {};
-        return this._client.get(path12`/v1/messages/batches/${messageBatchID}?beta=true`, {
+        return this._client.get(path14`/v1/messages/batches/${messageBatchID}?beta=true`, {
           ...options,
           headers: buildHeaders([
             { "anthropic-beta": [...betas ?? [], "message-batches-2024-09-24"].toString() },
@@ -3867,7 +3870,7 @@ var init_batches = __esm({
        */
       delete(messageBatchID, params = {}, options) {
         const { betas } = params ?? {};
-        return this._client.delete(path12`/v1/messages/batches/${messageBatchID}?beta=true`, {
+        return this._client.delete(path14`/v1/messages/batches/${messageBatchID}?beta=true`, {
           ...options,
           headers: buildHeaders([
             { "anthropic-beta": [...betas ?? [], "message-batches-2024-09-24"].toString() },
@@ -3899,7 +3902,7 @@ var init_batches = __esm({
        */
       cancel(messageBatchID, params = {}, options) {
         const { betas } = params ?? {};
-        return this._client.post(path12`/v1/messages/batches/${messageBatchID}/cancel?beta=true`, {
+        return this._client.post(path14`/v1/messages/batches/${messageBatchID}/cancel?beta=true`, {
           ...options,
           headers: buildHeaders([
             { "anthropic-beta": [...betas ?? [], "message-batches-2024-09-24"].toString() },
@@ -4122,7 +4125,7 @@ var init_versions = __esm({
        */
       create(skillID, params = {}, options) {
         const { betas, ...body } = params ?? {};
-        return this._client.post(path12`/v1/skills/${skillID}/versions?beta=true`, multipartFormRequestOptions({
+        return this._client.post(path14`/v1/skills/${skillID}/versions?beta=true`, multipartFormRequestOptions({
           body,
           ...options,
           headers: buildHeaders([
@@ -4144,7 +4147,7 @@ var init_versions = __esm({
        */
       retrieve(version, params, options) {
         const { skill_id, betas } = params;
-        return this._client.get(path12`/v1/skills/${skill_id}/versions/${version}?beta=true`, {
+        return this._client.get(path14`/v1/skills/${skill_id}/versions/${version}?beta=true`, {
           ...options,
           headers: buildHeaders([
             { "anthropic-beta": [...betas ?? [], "skills-2025-10-02"].toString() },
@@ -4167,7 +4170,7 @@ var init_versions = __esm({
        */
       list(skillID, params = {}, options) {
         const { betas, ...query } = params ?? {};
-        return this._client.getAPIList(path12`/v1/skills/${skillID}/versions?beta=true`, PageCursor, {
+        return this._client.getAPIList(path14`/v1/skills/${skillID}/versions?beta=true`, PageCursor, {
           query,
           ...options,
           headers: buildHeaders([
@@ -4189,7 +4192,7 @@ var init_versions = __esm({
        */
       delete(version, params, options) {
         const { skill_id, betas } = params;
-        return this._client.delete(path12`/v1/skills/${skill_id}/versions/${version}?beta=true`, {
+        return this._client.delete(path14`/v1/skills/${skill_id}/versions/${version}?beta=true`, {
           ...options,
           headers: buildHeaders([
             { "anthropic-beta": [...betas ?? [], "skills-2025-10-02"].toString() },
@@ -4246,7 +4249,7 @@ var init_skills = __esm({
        */
       retrieve(skillID, params = {}, options) {
         const { betas } = params ?? {};
-        return this._client.get(path12`/v1/skills/${skillID}?beta=true`, {
+        return this._client.get(path14`/v1/skills/${skillID}?beta=true`, {
           ...options,
           headers: buildHeaders([
             { "anthropic-beta": [...betas ?? [], "skills-2025-10-02"].toString() },
@@ -4286,7 +4289,7 @@ var init_skills = __esm({
        */
       delete(skillID, params = {}, options) {
         const { betas } = params ?? {};
-        return this._client.delete(path12`/v1/skills/${skillID}?beta=true`, {
+        return this._client.delete(path14`/v1/skills/${skillID}?beta=true`, {
           ...options,
           headers: buildHeaders([
             { "anthropic-beta": [...betas ?? [], "skills-2025-10-02"].toString() },
@@ -5053,7 +5056,7 @@ var init_batches2 = __esm({
        * ```
        */
       retrieve(messageBatchID, options) {
-        return this._client.get(path12`/v1/messages/batches/${messageBatchID}`, options);
+        return this._client.get(path14`/v1/messages/batches/${messageBatchID}`, options);
       }
       /**
        * List all Message Batches within a Workspace. Most recently created batches are
@@ -5089,7 +5092,7 @@ var init_batches2 = __esm({
        * ```
        */
       delete(messageBatchID, options) {
-        return this._client.delete(path12`/v1/messages/batches/${messageBatchID}`, options);
+        return this._client.delete(path14`/v1/messages/batches/${messageBatchID}`, options);
       }
       /**
        * Batches may be canceled any time before processing ends. Once cancellation is
@@ -5113,7 +5116,7 @@ var init_batches2 = __esm({
        * ```
        */
       cancel(messageBatchID, options) {
-        return this._client.post(path12`/v1/messages/batches/${messageBatchID}/cancel`, options);
+        return this._client.post(path14`/v1/messages/batches/${messageBatchID}/cancel`, options);
       }
       /**
        * Streams the results of a Message Batch as a `.jsonl` file.
@@ -5290,7 +5293,7 @@ var init_models2 = __esm({
        */
       retrieve(modelID, params = {}, options) {
         const { betas } = params ?? {};
-        return this._client.get(path12`/v1/models/${modelID}`, {
+        return this._client.get(path14`/v1/models/${modelID}`, {
           ...options,
           headers: buildHeaders([
             { ...betas?.toString() != null ? { "anthropic-beta": betas?.toString() } : void 0 },
@@ -5487,9 +5490,9 @@ var init_client = __esm({
       makeStatusError(status, error, message, headers) {
         return APIError.generate(status, error, message, headers);
       }
-      buildURL(path15, query, defaultBaseURL) {
+      buildURL(path17, query, defaultBaseURL) {
         const baseURL = !__classPrivateFieldGet(this, _BaseAnthropic_instances, "m", _BaseAnthropic_baseURLOverridden).call(this) && defaultBaseURL || this.baseURL;
-        const url = isAbsoluteURL(path15) ? new URL(path15) : new URL(baseURL + (baseURL.endsWith("/") && path15.startsWith("/") ? path15.slice(1) : path15));
+        const url = isAbsoluteURL(path17) ? new URL(path17) : new URL(baseURL + (baseURL.endsWith("/") && path17.startsWith("/") ? path17.slice(1) : path17));
         const defaultQuery = this.defaultQuery();
         const pathQuery = Object.fromEntries(url.searchParams);
         if (!isEmptyObj(defaultQuery) || !isEmptyObj(pathQuery)) {
@@ -5521,24 +5524,24 @@ var init_client = __esm({
        */
       async prepareRequest(request, { url, options }) {
       }
-      get(path15, opts) {
-        return this.methodRequest("get", path15, opts);
+      get(path17, opts) {
+        return this.methodRequest("get", path17, opts);
       }
-      post(path15, opts) {
-        return this.methodRequest("post", path15, opts);
+      post(path17, opts) {
+        return this.methodRequest("post", path17, opts);
       }
-      patch(path15, opts) {
-        return this.methodRequest("patch", path15, opts);
+      patch(path17, opts) {
+        return this.methodRequest("patch", path17, opts);
       }
-      put(path15, opts) {
-        return this.methodRequest("put", path15, opts);
+      put(path17, opts) {
+        return this.methodRequest("put", path17, opts);
       }
-      delete(path15, opts) {
-        return this.methodRequest("delete", path15, opts);
+      delete(path17, opts) {
+        return this.methodRequest("delete", path17, opts);
       }
-      methodRequest(method, path15, opts) {
+      methodRequest(method, path17, opts) {
         return this.request(Promise.resolve(opts).then((opts2) => {
-          return { method, path: path15, ...opts2 };
+          return { method, path: path17, ...opts2 };
         }));
       }
       request(options, remainingRetries = null) {
@@ -5642,8 +5645,8 @@ var init_client = __esm({
         }));
         return { response, options, controller, requestLogID, retryOfRequestLogID, startTime };
       }
-      getAPIList(path15, Page2, opts) {
-        return this.requestAPIList(Page2, opts && "then" in opts ? opts.then((opts2) => ({ method: "get", path: path15, ...opts2 })) : { method: "get", path: path15, ...opts });
+      getAPIList(path17, Page2, opts) {
+        return this.requestAPIList(Page2, opts && "then" in opts ? opts.then((opts2) => ({ method: "get", path: path17, ...opts2 })) : { method: "get", path: path17, ...opts });
       }
       requestAPIList(Page2, options) {
         const request = this.makeRequest(options, null, void 0);
@@ -5731,8 +5734,8 @@ var init_client = __esm({
       }
       async buildRequest(inputOptions, { retryCount = 0 } = {}) {
         const options = { ...inputOptions };
-        const { method, path: path15, query, defaultBaseURL } = options;
-        const url = this.buildURL(path15, query, defaultBaseURL);
+        const { method, path: path17, query, defaultBaseURL } = options;
+        const url = this.buildURL(path17, query, defaultBaseURL);
         if ("timeout" in options)
           validatePositiveInteger("timeout", options.timeout);
         options.timeout = options.timeout ?? this.timeout;
@@ -6505,8 +6508,8 @@ var init_ollama = __esm({
 
 // src/cli/agentCli.ts
 var import_fs3 = require("fs");
-var os4 = __toESM(require("os"));
-var path14 = __toESM(require("path"));
+var os6 = __toESM(require("os"));
+var path16 = __toESM(require("path"));
 var readline = __toESM(require("node:readline/promises"));
 
 // src/cli/vscodeShim.ts
@@ -6565,10 +6568,10 @@ var CancellationTokenSource = class {
   }
 };
 var Uri = class _Uri {
-  constructor(scheme, authority, path15, query = "", fragment = "") {
+  constructor(scheme, authority, path17, query = "", fragment = "") {
     this.scheme = scheme;
     this.authority = authority;
-    this.path = path15;
+    this.path = path17;
     this.query = query;
     this.fragment = fragment;
   }
@@ -10092,7 +10095,7 @@ ${added.map((a) => `${a.line}: ${a.text}`).join("\n")}`);
 }
 
 // src/github/ownersText.ts
-function codeownersMatches(pattern, path15) {
+function codeownersMatches(pattern, path17) {
   let p = pattern;
   const directory = p.endsWith("/");
   p = p.replace(/\/+$/, "");
@@ -10117,7 +10120,7 @@ function codeownersMatches(pattern, path15) {
         return part.replace(/[.+^${}()|[\]\\]/g, "\\$&");
     }
   }).join("");
-  return new RegExp(`^${anchored ? "" : "(?:.*/)?"}${body}${directory ? "/.*" : "(?:/.*)?"}$`).test(path15);
+  return new RegExp(`^${anchored ? "" : "(?:.*/)?"}${body}${directory ? "/.*" : "(?:/.*)?"}$`).test(path17);
 }
 
 // src/architecture/archText.ts
@@ -10158,8 +10161,8 @@ function parseArchitecture(text) {
   });
   return rules;
 }
-function importsOf(path15, text) {
-  const ext = /\.([^./]+)$/.exec(path15)?.[1]?.toLowerCase() ?? "";
+function importsOf(path17, text) {
+  const ext = /\.([^./]+)$/.exec(path17)?.[1]?.toLowerCase() ?? "";
   const found = [];
   let goBlock = false;
   text.split("\n").forEach((line, i) => {
@@ -10219,16 +10222,16 @@ function importTargets(fromPath, spec) {
   }
   return [spec.replace(/^[@~]\//, "")].concat(/^[@~]\//.test(spec) ? [spec] : []);
 }
-function checkFile(path15, text, rules, lines) {
+function checkFile(path17, text, rules, lines) {
   const out = [];
-  const applies = (r) => r.files.some((f) => codeownersMatches(f, path15)) !== r.only;
+  const applies = (r) => r.files.some((f) => codeownersMatches(f, path17)) !== r.only;
   const importRules = rules.filter((r) => r.kind === "import" && applies(r));
   if (importRules.length) {
-    for (const imp of importsOf(path15, text)) {
+    for (const imp of importsOf(path17, text)) {
       if (lines && !lines.has(imp.line)) {
         continue;
       }
-      const targets = importTargets(path15, imp.spec);
+      const targets = importTargets(path17, imp.spec);
       for (const rule of importRules) {
         if (rule.targets.some((t) => targets.some((c) => codeownersMatches(t, c)))) {
           out.push({ line: imp.line, rule, found: imp.spec });
@@ -10253,12 +10256,12 @@ function checkFile(path15, text, rules, lines) {
   }
   return out;
 }
-function newViolations(path15, before, after, rules) {
-  const old = new Set((before === void 0 ? [] : checkFile(path15, before, rules)).map((v) => `${v.rule.line}\0${v.found}`));
-  return checkFile(path15, after, rules).filter((v) => !old.has(`${v.rule.line}\0${v.found}`));
+function newViolations(path17, before, after, rules) {
+  const old = new Set((before === void 0 ? [] : checkFile(path17, before, rules)).map((v) => `${v.rule.line}\0${v.found}`));
+  return checkFile(path17, after, rules).filter((v) => !old.has(`${v.rule.line}\0${v.found}`));
 }
-function describeViolation(path15, v) {
-  return v.rule.kind === "import" ? `${path15}:${v.line} imports "${v.found}", which breaks the architecture rule "${v.rule.text}" (${ARCHITECTURE_FILE} line ${v.rule.line})` : `${path15}:${v.line} uses "${v.found}", which breaks the architecture rule "${v.rule.text}" (${ARCHITECTURE_FILE} line ${v.rule.line})`;
+function describeViolation(path17, v) {
+  return v.rule.kind === "import" ? `${path17}:${v.line} imports "${v.found}", which breaks the architecture rule "${v.rule.text}" (${ARCHITECTURE_FILE} line ${v.rule.line})` : `${path17}:${v.line} uses "${v.found}", which breaks the architecture rule "${v.rule.text}" (${ARCHITECTURE_FILE} line ${v.rule.line})`;
 }
 function architecturePrompt(text, rules) {
   return `The project's architecture rules, from ${ARCHITECTURE_FILE}. Follow them. ${rules.length ? `When you finish, the IDE checks these ${rules.length} rule(s) in the code you changed and sends any break back to you:
@@ -10274,9 +10277,9 @@ function splitList(text) {
   }
   return text.split(/\s*(?:,|\bor\b|\band\b)\s*/i).map((s) => s.trim().replace(/^`(.*)`$/, "$1").replace(/^["'](.*)["']$/, "$1").trim()).filter(Boolean);
 }
-function normalize2(path15) {
+function normalize2(path17) {
   const out = [];
-  for (const part of path15.split("/")) {
+  for (const part of path17.split("/")) {
     if (part === "..") {
       out.pop();
     } else if (part && part !== ".") {
@@ -10774,16 +10777,16 @@ async function architectureFor(folder) {
 }
 
 // src/agent/mutation.ts
-function isTestFile(path15) {
-  const p = path15.replace(/\\/g, "/");
+function isTestFile(path17) {
+  const p = path17.replace(/\\/g, "/");
   const name = p.slice(p.lastIndexOf("/") + 1);
   return /(^|\/)(__tests__|tests?|spec)\//i.test(p) || /\.(test|spec)\.[cm]?[jt]sx?$/i.test(name) || /_test\.(go|py|rb|exs?)$/i.test(name) || /^test_.*\.py$/i.test(name) || /(Tests?|Spec)\.(cs|java|kt|swift)$/.test(name);
 }
 function pickTestCommand(checks) {
   return checks.find((c) => /\b(test|tests|pytest|jest|vitest|mocha|ava|rspec|phpunit)\b/i.test(c));
 }
-function isMutableSource(path15) {
-  return !isTestFile(path15) && /\.([cm]?[jt]sx?|py|go|rs|java|kt|cs|rb|php|swift|c|cc|cpp|h|hpp|scala|dart|lua|exs?)$/i.test(path15);
+function isMutableSource(path17) {
+  return !isTestFile(path17) && /\.([cm]?[jt]sx?|py|go|rs|java|kt|cs|rb|php|swift|c|cc|cpp|h|hpp|scala|dart|lua|exs?)$/i.test(path17);
 }
 var OPERATORS = [
   { pattern: /===/, to: "!==" },
@@ -10838,7 +10841,7 @@ function skipLine(line) {
   const t = line.trim();
   return !t || /^(\/\/|\/\*|\*|#|import\b|from\s+\S+\s+import\b|export\s+(\*|\{[^}]*\}\s+from)|using\b|package\b|require\(|(export\s+)?(interface|type)\s)/.test(t);
 }
-function mutantsFor(path15, before, after, max) {
+function mutantsFor(path17, before, after, max) {
   const eol = after.includes("\r\n") ? "\r\n" : "\n";
   const lines = after.split(/\r?\n/);
   const old = /* @__PURE__ */ new Map();
@@ -10865,11 +10868,11 @@ function mutantsFor(path15, before, after, max) {
       const mutated = line.slice(0, m.index) + op.to + line.slice(m.index + m[0].length);
       const copy = lines.slice();
       copy[i] = mutated;
-      operatorMutants.push({ path: path15, line: i + 1, description: `${path15}:${i + 1}: "${m[0].trim() || m[0]}" changed to "${op.to.trim() || "(removed)"}"`, content: copy.join(eol) });
+      operatorMutants.push({ path: path17, line: i + 1, description: `${path17}:${i + 1}: "${m[0].trim() || m[0]}" changed to "${op.to.trim() || "(removed)"}"`, content: copy.join(eol) });
       break;
     }
   }
-  const revert = before !== void 0 && before !== after ? [{ path: path15, description: `${path15}: all of your changes to this file undone`, content: before }] : [];
+  const revert = before !== void 0 && before !== after ? [{ path: path17, description: `${path17}: all of your changes to this file undone`, content: before }] : [];
   const spread = operatorMutants.length > 2 ? [operatorMutants[0], operatorMutants[operatorMutants.length - 1], ...operatorMutants.slice(1, -1)] : operatorMutants;
   return [...spread.slice(0, 1), ...revert, ...spread.slice(1)].slice(0, Math.max(max, 0));
 }
@@ -11003,10 +11006,10 @@ async function runMutationChecks(checks, changed, originalContent, ctx) {
     return void 0;
   }
   const sources = [];
-  for (const { uri, path: path15 } of paths.filter((p) => isMutableSource(p.path))) {
+  for (const { uri, path: path17 } of paths.filter((p) => isMutableSource(p.path))) {
     const text = await readText2(uri);
     if (text !== void 0) {
-      sources.push({ uri, text, mutants: mutantsFor(path15, originalContent(uri), text, max) });
+      sources.push({ uri, text, mutants: mutantsFor(path17, originalContent(uri), text, max) });
     }
   }
   const mutants = pickMutants(sources.map((s) => s.mutants), max);
@@ -12605,6 +12608,679 @@ function killTree2(child) {
 }
 var BROWSER_TOOLS = [browserOpen, browserAct, startServer];
 
+// src/agent/skills.ts
+var os4 = __toESM(require("os"));
+var path11 = __toESM(require("path"));
+init_log();
+
+// src/agent/skillText.ts
+var PROJECT_SKILL_FOLDERS = [".smartide/skills", ".agents/skills", ".cursor/skills", ".claude/skills"];
+var MAX_NAME = 64;
+var MAX_DESCRIPTION = 1024;
+var MAX_SKILLS = 100;
+var MAX_SKILL_BYTES = 1e5;
+function isSkillName(name) {
+  return name.length > 0 && name.length <= MAX_NAME && /^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(name);
+}
+function unquote(value) {
+  const v = value.trim();
+  return /^(["']).*\1$/.test(v) ? v.slice(1, -1) : v;
+}
+function parseSkill(text, folderName) {
+  const lines = text.replace(/^\uFEFF/, "").split(/\r?\n/);
+  if (lines[0]?.trim() !== "---") {
+    return "SKILL.md must start with front matter between --- lines, with a name and a description.";
+  }
+  const end = lines.findIndex((l, i) => i > 0 && l.trim() === "---");
+  if (end < 0) {
+    return "The front matter has no closing --- line.";
+  }
+  const meta = /* @__PURE__ */ new Map();
+  let key;
+  for (const line of lines.slice(1, end)) {
+    const field = /^(?<key>[A-Za-z][\w-]*):\s*(?<value>.*)$/.exec(line);
+    if (field) {
+      key = field.groups.key.toLowerCase();
+      const value = field.groups.value.trim();
+      meta.set(key, /^[>|][+-]?$/.test(value) ? "" : unquote(value));
+    } else if (key && /^\s+\S/.test(line)) {
+      meta.set(key, `${meta.get(key)} ${line.trim()}`.trim());
+    } else if (line.trim()) {
+      key = void 0;
+    }
+  }
+  const name = (meta.get("name") || folderName).trim();
+  if (!isSkillName(name)) {
+    return `"${name}" isn't a valid skill name: use lower-case letters, digits and hyphens, up to ${MAX_NAME} characters.`;
+  }
+  const description = (meta.get("description") ?? "").replace(/\s+/g, " ").trim();
+  if (!description) {
+    return "The front matter needs a description that says what the skill does and when to use it.";
+  }
+  return { name, description: description.slice(0, MAX_DESCRIPTION), body: lines.slice(end + 1).join("\n").trim() };
+}
+var USE_SKILL = {
+  name: "use_skill",
+  description: "Load one of the skills listed in your instructions: its full instructions and the files that come with it. Call it as soon as a task matches a skill's description, before planning, and follow what it says. With `file`, reads one of the skill's own files instead (a reference, template or script it mentions).",
+  inputSchema: {
+    type: "object",
+    properties: {
+      name: { type: "string", description: "The skill's name, exactly as listed." },
+      file: { type: "string", description: "Optional: a file in the skill's folder, as a path relative to it, for example references/api.md." }
+    },
+    required: ["name"]
+  }
+};
+function skillsPrompt(skills) {
+  if (!skills.length) {
+    return void 0;
+  }
+  const list = skills.slice(0, MAX_SKILLS).map((s) => `- ${s.name}: ${s.description}`).join("\n");
+  return `Skills: packaged instructions for particular kinds of tasks, from this project and the user. When a task matches one, call use_skill with its name before planning and follow it; skip the ones that don't fit. Running a skill's scripts still needs run_command and the user's approval.
+${list}`;
+}
+function skillText(skill, folder, files) {
+  const others = files.filter((f) => f.toLowerCase() !== "skill.md");
+  return [
+    `Skill "${skill.name}" (from ${folder}). Follow these instructions for this task.`,
+    skill.body || "(The skill has no instructions beyond its description.)",
+    others.length ? `Files in this skill (read one with use_skill and file):
+${others.map((f) => `- ${f}`).join("\n")}` : void 0
+  ].filter(Boolean).join("\n\n");
+}
+function skillFilePath(requested) {
+  const parts = requested.replace(/\\/g, "/").split("/").filter((p) => p && p !== ".");
+  if (!parts.length || /^[a-z]:/i.test(requested) || requested.startsWith("/") || parts.some((p) => p === "..")) {
+    return void 0;
+  }
+  return parts.join("/");
+}
+
+// src/agent/skills.ts
+function personalSkillFolder() {
+  return Uri.file(path11.join(os4.homedir(), ".smart-ide", "skills"));
+}
+var decoder2 = new TextDecoder();
+async function readSmall(uri) {
+  const stat = await workspace.fs.stat(uri).then((s) => s, () => void 0);
+  if (!stat || stat.type !== 1 /* File */ || stat.size > MAX_SKILL_BYTES) {
+    return void 0;
+  }
+  return decoder2.decode(await workspace.fs.readFile(uri));
+}
+async function subfolders(uri) {
+  const entries = await workspace.fs.readDirectory(uri).then((e) => e, () => []);
+  return entries.filter(([, type]) => type === 2 /* Directory */).map(([name]) => name).sort();
+}
+async function findSkills(roots, personal = true) {
+  const found = [];
+  const places = [
+    ...roots.flatMap((root) => PROJECT_SKILL_FOLDERS.map((dir) => ({ base: Uri.joinPath(root, ...dir.split("/")), where: roots.length > 1 ? `${path11.posix.basename(root.path)}/${dir}` : dir, personal: false }))),
+    ...personal ? [{ base: personalSkillFolder(), where: "~/.smart-ide/skills", personal: true }] : []
+  ];
+  for (const place of places) {
+    for (const name of await subfolders(place.base)) {
+      if (found.length >= MAX_SKILLS) {
+        return found;
+      }
+      const folder = Uri.joinPath(place.base, name);
+      try {
+        const text = await readSmall(Uri.joinPath(folder, "SKILL.md"));
+        if (text === void 0) {
+          continue;
+        }
+        const skill = parseSkill(text, name);
+        if (typeof skill === "string") {
+          log.warn(`Skill ${place.where}/${name}: ${skill}`);
+        } else if (!found.some((s) => s.name === skill.name)) {
+          found.push({ ...skill, folder, where: `${place.where}/${name}`, personal: place.personal });
+        }
+      } catch (err3) {
+        log.warn(`Skill ${place.where}/${name} couldn't be read: ${err3?.message ?? err3}`);
+      }
+    }
+  }
+  return found;
+}
+async function skillFiles(folder) {
+  const files = [];
+  const walk = async (uri, prefix, depth) => {
+    const entries = await workspace.fs.readDirectory(uri).then((e) => e, () => []);
+    for (const [name, type] of entries.sort(([a], [b]) => a.localeCompare(b))) {
+      if (files.length >= 50 || name.startsWith(".")) {
+        continue;
+      }
+      if (type === 1 /* File */) {
+        files.push(`${prefix}${name}`);
+      } else if (type === 2 /* Directory */ && depth < 3) {
+        await walk(Uri.joinPath(uri, name), `${prefix}${name}/`, depth + 1);
+      }
+    }
+  };
+  await walk(folder, "", 1);
+  return files;
+}
+async function readSkillFile(skill, file) {
+  const relative7 = skillFilePath(file);
+  if (!relative7) {
+    return { content: `"${file}" isn't inside the skill's folder. Give a path relative to it, as listed.`, isError: true };
+  }
+  const text = await readSmall(Uri.joinPath(skill.folder, ...relative7.split("/"))).catch(() => void 0);
+  return text === void 0 ? { content: `${relative7} isn't a file in the "${skill.name}" skill, or is larger than ${MAX_SKILL_BYTES / 1e3} KB.`, isError: true } : { content: text };
+}
+
+// src/agent/subagents.ts
+var os5 = __toESM(require("os"));
+var path12 = __toESM(require("path"));
+init_log();
+
+// src/agent/subagentText.ts
+var PROJECT_AGENT_FOLDERS = [".smartide/agents", ".claude/agents", ".cursor/agents"];
+var MAX_SUBAGENT_TASKS = 4;
+var SUBAGENT_MAX_TURNS = 20;
+var MAX_ANSWER = 12e3;
+var MAIN_ONLY = /* @__PURE__ */ new Set(["propose_plan", "finish_batch", "ask_questions", "use_skill", "run_subagents"]);
+var TOOL_ALIASES = {
+  read: ["read_file"],
+  grep: ["search_text"],
+  glob: ["list_files"],
+  ls: ["list_files"],
+  search: ["search_code", "search_text"],
+  bash: ["run_command"],
+  shell: ["run_command"],
+  terminal: ["run_command"],
+  edit: ["edit_file"],
+  multiedit: ["edit_file"],
+  write: ["create_file"],
+  notebookedit: ["edit_notebook"]
+};
+var BUILT_IN_SUBAGENTS = [
+  {
+    name: "explorer",
+    description: "Searches and reads the code to answer a question: where something is defined or used, how a feature works, which files a change touches. Read-only. Give it a precise question and say how much detail to bring back.",
+    instructions: "Explore the code to answer the question. Search broadly first, then read the parts that matter. Report what you found with file paths and line numbers, and quote only the few lines that matter. Say plainly what you could not find.",
+    where: "built in"
+  },
+  {
+    name: "runner",
+    description: "Runs commands such as the tests, a build or a linter, works out why anything failed, and reports only what matters (which tests failed, the error, the likely cause), not the whole output. Commands still need the user's approval.",
+    instructions: "Run the commands needed for the task, read the output, and look at the code involved when something fails. Report the outcome briefly: what passed, what failed, the key error lines, and the likely cause with file paths and line numbers. Don't change any files.",
+    tools: ["run_command", "read_file", "search_text", "list_files", "get_problems"],
+    where: "built in"
+  }
+];
+function unquote2(value) {
+  const v = value.trim();
+  return /^(["']).*\1$/.test(v) ? v.slice(1, -1) : v;
+}
+function parseSubagent(text, fileName, where) {
+  const lines = text.replace(/^\uFEFF/, "").split(/\r?\n/);
+  if (lines[0]?.trim() !== "---") {
+    return "The file must start with front matter between --- lines, with a name and a description.";
+  }
+  const end = lines.findIndex((l, i) => i > 0 && l.trim() === "---");
+  if (end < 0) {
+    return "The front matter has no closing --- line.";
+  }
+  const meta = /* @__PURE__ */ new Map();
+  let key;
+  for (const line of lines.slice(1, end)) {
+    const field = /^(?<key>[A-Za-z][\w-]*):\s*(?<value>.*)$/.exec(line);
+    if (field) {
+      key = field.groups.key.toLowerCase();
+      const value = field.groups.value.trim();
+      meta.set(key, /^[>|][+-]?$/.test(value) ? "" : unquote2(value));
+    } else if (key && /^\s+-\s+/.test(line)) {
+      meta.set(key, [meta.get(key), unquote2(line.replace(/^\s+-\s+/, ""))].filter(Boolean).join(", "));
+    } else if (key && /^\s+\S/.test(line)) {
+      meta.set(key, `${meta.get(key)} ${line.trim()}`.trim());
+    } else if (line.trim()) {
+      key = void 0;
+    }
+  }
+  const name = (meta.get("name") || fileName.replace(/\.md$/i, "")).trim().toLowerCase();
+  if (!isSkillName(name)) {
+    return `"${name}" isn't a valid subagent name: use lower-case letters, digits and hyphens, up to 64 characters.`;
+  }
+  const description = (meta.get("description") ?? "").replace(/\s+/g, " ").trim();
+  if (!description) {
+    return "The front matter needs a description that says what the subagent does and when to use it.";
+  }
+  const tools = meta.get("tools")?.replace(/^\[|\]$/g, "").split(",").map((t) => unquote2(t)).filter(Boolean);
+  const model = meta.get("model")?.trim();
+  return {
+    name,
+    description: description.slice(0, 1024),
+    instructions: lines.slice(end + 1).join("\n").trim(),
+    where,
+    ...tools?.length ? { tools } : {},
+    ...model && model !== "inherit" ? { model } : {}
+  };
+}
+function mergeSubagents(own) {
+  const merged = [];
+  for (const def of [...own, ...BUILT_IN_SUBAGENTS]) {
+    if (!merged.some((d) => d.name === def.name)) {
+      merged.push(def);
+    }
+  }
+  return merged;
+}
+function subagentTools(def, available) {
+  const offered = available.filter((t) => !MAIN_ONLY.has(t.name));
+  if (!def.tools) {
+    return offered.filter((t) => t.risk === "read").map((t) => t.name);
+  }
+  const wanted = new Set(def.tools.flatMap((t) => {
+    const plain = t.trim();
+    return [plain, ...TOOL_ALIASES[plain.toLowerCase()] ?? []];
+  }));
+  return offered.filter((t) => wanted.has(t.name)).map((t) => t.name);
+}
+var RUN_SUBAGENTS = {
+  name: "run_subagents",
+  description: `Hand tasks to helper agents (listed in your instructions). Each starts with an empty context, does its task with its own tools and model, and returns only its final answer, so your context stays small. Several tasks run at the same time (up to ${MAX_SUBAGENT_TASKS}). Use them for wide searches, reading many files, or running and diagnosing commands; do small lookups yourself. A helper knows nothing of this conversation, so make each task complete: what to find or do, the files or areas to look at, and what to bring back.`,
+  inputSchema: {
+    type: "object",
+    properties: {
+      tasks: {
+        type: "array",
+        description: `Up to ${MAX_SUBAGENT_TASKS} tasks, run at the same time.`,
+        items: {
+          type: "object",
+          properties: {
+            agent: { type: "string", description: "The helper's name, as listed." },
+            task: { type: "string", description: "The whole task, as you would brief a colleague who hasn't seen this conversation." }
+          },
+          required: ["agent", "task"]
+        }
+      }
+    },
+    required: ["tasks"]
+  }
+};
+function subagentsPrompt(defs) {
+  if (!defs.length) {
+    return void 0;
+  }
+  return `Helper agents: run_subagents hands them tasks, in parallel, and gives you back only their answers. Use them when a task needs wide searching, reading many files or long command output that you don't need to keep; they keep your context small. They don't see this conversation and can't ask anything, so brief them fully. Check what they report before relying on it for changes.
+${defs.map((d) => `- ${d.name}: ${d.description}`).join("\n")}`;
+}
+function subagentSystem(def, environment, rules) {
+  return [
+    `You are "${def.name}", a helper agent working for another agent inside Smart IDE. You get one task and do only that. Nobody can answer questions, so make sensible assumptions and say what they were. Your final message is the only thing the other agent sees: make it a short, complete answer (file paths with line numbers, key facts, what failed and why), without preamble or a list of the steps you took.`,
+    def.instructions,
+    environment,
+    rules && `The project's rules (follow them when they apply to your task):
+${rules}`
+  ].filter(Boolean).join("\n\n");
+}
+function parseSubagentTasks(input, defs) {
+  const tasks = input?.tasks;
+  if (!Array.isArray(tasks) || !tasks.length) {
+    return "Give at least one task.";
+  }
+  if (tasks.length > MAX_SUBAGENT_TASKS) {
+    return `Give at most ${MAX_SUBAGENT_TASKS} tasks at a time.`;
+  }
+  const parsed = [];
+  for (const t of tasks) {
+    const name = typeof t?.agent === "string" ? t.agent.trim().toLowerCase() : "";
+    const task = typeof t?.task === "string" ? t.task.trim() : "";
+    const agent = defs.find((d) => d.name === name);
+    if (!agent) {
+      return `There is no helper named "${t?.agent}". The helpers are: ${defs.map((d) => d.name).join(", ")}.`;
+    }
+    if (!task) {
+      return `The task for ${agent.name} is empty.`;
+    }
+    parsed.push({ agent, task });
+  }
+  return parsed;
+}
+function subagentResults(results) {
+  return results.map((r) => {
+    const answer = r.answer.length > MAX_ANSWER ? `${r.answer.slice(0, MAX_ANSWER)}
+[answer cut off]` : r.answer;
+    return `## ${r.agent}${r.failed ? " (did not finish)" : ""}: ${r.task.length > 120 ? `${r.task.slice(0, 117)}...` : r.task}
+
+${answer || "(no answer)"}`;
+  }).join("\n\n");
+}
+
+// src/agent/subagents.ts
+function personalAgentFolder() {
+  return Uri.file(path12.join(os5.homedir(), ".smart-ide", "agents"));
+}
+var MAX_FILE_BYTES2 = 5e4;
+async function findSubagents(roots) {
+  const own = [];
+  const places = [
+    ...roots.flatMap((root) => PROJECT_AGENT_FOLDERS.map((dir) => ({ base: Uri.joinPath(root, ...dir.split("/")), where: roots.length > 1 ? `${path12.posix.basename(root.path)}/${dir}` : dir }))),
+    { base: personalAgentFolder(), where: "~/.smart-ide/agents" }
+  ];
+  for (const place of places) {
+    const entries = await workspace.fs.readDirectory(place.base).then((e) => e, () => []);
+    for (const [name, type] of entries.sort(([a], [b]) => a.localeCompare(b))) {
+      if (type !== 1 /* File */ || !name.toLowerCase().endsWith(".md") || own.length >= 50) {
+        continue;
+      }
+      const uri = Uri.joinPath(place.base, name);
+      try {
+        const stat = await workspace.fs.stat(uri);
+        if (stat.size > MAX_FILE_BYTES2) {
+          continue;
+        }
+        const def = parseSubagent(new TextDecoder().decode(await workspace.fs.readFile(uri)), name, `${place.where}/${name}`);
+        if (typeof def === "string") {
+          log.warn(`Subagent ${place.where}/${name}: ${def}`);
+        } else if (!own.some((d) => d.name === def.name)) {
+          own.push(def);
+        }
+      } catch (err3) {
+        log.warn(`Subagent ${place.where}/${name} couldn't be read: ${err3?.message ?? err3}`);
+      }
+    }
+  }
+  return mergeSubagents(own);
+}
+
+// src/contextEngine/rules.ts
+init_util();
+var MAX_RULES_CHARS = 8e3;
+async function rulesContext() {
+  const config = workspace.getConfiguration("smartAI");
+  const sections = [];
+  const org = config.get("rules.organization")?.trim();
+  if (org) {
+    sections.push({ kind: "rules", title: "Organization coding rules (follow these)", source: "smartAI.rules.organization", text: org.slice(0, MAX_RULES_CHARS), priority: 0 });
+  }
+  if (workspace.isTrusted) {
+    const excludes = excludePatterns().map(globToRegExp);
+    const files = (config.get("rules.files") ?? []).filter((f) => typeof f === "string" && f && !f.includes("..") && !matchesAnyGlob(f, excludes));
+    for (const folder of workspace.workspaceFolders ?? []) {
+      for (const file of files) {
+        const uri = Uri.joinPath(folder.uri, file);
+        try {
+          const text = new TextDecoder().decode(await workspace.fs.readFile(uri)).trim();
+          if (text) {
+            sections.push({ kind: "rules", title: "Project coding rules (follow these)", source: workspace.asRelativePath(uri), text: text.slice(0, MAX_RULES_CHARS), priority: 1 });
+            break;
+          }
+        } catch {
+        }
+      }
+    }
+  }
+  return sections;
+}
+
+// src/agent/debugModeText.ts
+var DEBUG_MARKER = "smart-debug";
+var DEBUG_SYSTEM = `Debug mode: the user has a bug whose cause isn't obvious. Find the cause from evidence before changing any behavior:
+1. Investigate: read the code involved, the error and any runtime context you were given. Don't guess at a fix yet.
+2. Call debug_hypotheses with 2 to 5 likely causes (H1, H2...), most likely first, all "open", each with how logging would confirm or rule it out. Even when one looks obvious from the code, keep it open until the logging shows it: the IDE refuses to confirm or rule out a cause before your logging has run.
+3. Propose your plan with propose_plan: where you'll add temporary logging, how the bug will be reproduced, then "fix the confirmed cause and remove all the logging".
+4. Add temporary logging. Every line you add for debugging must contain the text "${DEBUG_MARKER}": each log statement prints a message starting with "[${DEBUG_MARKER} H1]" (the hypothesis it tests) on one line, and any other temporary line gets a comment containing ${DEBUG_MARKER}. Log the values that tell the hypotheses apart, not just "got here".
+5. Reproduce: if a command shows the bug (a test, a script), run it with run_command and read its output. Otherwise call reproduce with short steps for the user; it returns the [${DEBUG_MARKER}] lines their program printed in the terminal or debug console.
+6. Call debug_hypotheses again with each cause marked confirmed or ruled out and the evidence (the log lines). If none is confirmed, add new hypotheses and more logging, and reproduce again (at most three rounds).
+7. Fix the confirmed cause with the smallest change, remove every line containing "${DEBUG_MARKER}", reproduce once more to show the bug is gone if you can, and say in your final message what the cause was and the evidence.`;
+var STATUSES = ["open", "confirmed", "ruled out"];
+var MAX_HYPOTHESES = 8;
+var DEBUG_HYPOTHESES = {
+  name: "debug_hypotheses",
+  description: "Debug mode: record the likely causes of the bug and, after reproducing it, which were confirmed or ruled out and by what evidence. Each call replaces the list shown to the user.",
+  inputSchema: {
+    type: "object",
+    properties: {
+      hypotheses: {
+        type: "array",
+        description: `Up to ${MAX_HYPOTHESES} causes, most likely first.`,
+        items: {
+          type: "object",
+          properties: {
+            id: { type: "string", description: "H1, H2..." },
+            cause: { type: "string", description: "The suspected cause, in one sentence." },
+            test: { type: "string", description: "What the logging shows if this is the cause." },
+            status: { type: "string", enum: [...STATUSES] },
+            evidence: { type: "string", description: "For confirmed or ruled out: the log lines or facts that decided it." }
+          },
+          required: ["id", "cause", "test", "status"]
+        }
+      }
+    },
+    required: ["hypotheses"]
+  }
+};
+var REPRODUCE = {
+  name: "reproduce",
+  description: `Debug mode: ask the user to reproduce the bug with your logging in place (for example by using the app or starting it in the debugger), and wait. Returns what they reported and the "[${DEBUG_MARKER}]" lines their program printed meanwhile in the terminal or the debug console. Use run_command instead when a command shows the bug.`,
+  inputSchema: {
+    type: "object",
+    properties: {
+      steps: { type: "string", description: 'Short steps for the user, for example "Start Debug Demo with F5, then add the Poster to the cart."' }
+    },
+    required: ["steps"]
+  }
+};
+function parseHypotheses(input) {
+  const list = input?.hypotheses;
+  if (!Array.isArray(list) || !list.length) {
+    return "Give at least one hypothesis.";
+  }
+  const parsed = [];
+  for (const [i, h] of list.slice(0, MAX_HYPOTHESES).entries()) {
+    const text = (v) => typeof v === "string" ? v.replace(/\s+/g, " ").trim() : "";
+    const cause = text(h?.cause);
+    if (!cause) {
+      return `Hypothesis ${i + 1} has no cause.`;
+    }
+    const status = STATUSES.includes(h?.status) ? h.status : "open";
+    const evidence = text(h?.evidence).slice(0, 600);
+    parsed.push({ id: text(h?.id).slice(0, 8) || `H${i + 1}`, cause: cause.slice(0, 300), test: text(h?.test).slice(0, 300), status, ...evidence ? { evidence } : {} });
+  }
+  return parsed;
+}
+function undecidedYet(hypotheses, sawLogs) {
+  const decided = hypotheses.filter((h) => h.status !== "open");
+  if (!decided.length) {
+    return void 0;
+  }
+  if (!sawLogs) {
+    return `Keep every cause open for now: none can be confirmed or ruled out before your logging has run. Add the "[${DEBUG_MARKER}" logging, then run the code with run_command or ask the user with reproduce, and decide from what it prints.`;
+  }
+  const bare = decided.filter((h) => !h.evidence);
+  return bare.length ? `Give the evidence (the log lines or facts that decided it) for ${bare.map((h) => h.id).join(", ")}.` : void 0;
+}
+function hypothesesText(hypotheses) {
+  const mark = { open: "?", confirmed: "\u2713", "ruled out": "\u2717" };
+  return hypotheses.map((h) => [
+    `${mark[h.status]} ${h.id} (${h.status}): ${h.cause}`,
+    h.test && h.status === "open" ? `   Test: ${h.test}` : void 0,
+    h.evidence ? `   Evidence: ${h.evidence}` : void 0
+  ].filter(Boolean).join("\n")).join("\n");
+}
+function hypothesesTitle(hypotheses) {
+  const confirmed = hypotheses.filter((h) => h.status === "confirmed");
+  if (confirmed.length) {
+    return `Cause found: ${confirmed.map((h) => `${h.id}, ${h.cause}`).join("; ")}`.slice(0, 200);
+  }
+  const open = hypotheses.filter((h) => h.status === "open").length;
+  return open === hypotheses.length ? `Likely causes (${open})` : `Likely causes: ${open} open, ${hypotheses.length - open} ruled out`;
+}
+var REPRODUCED = "I reproduced the bug";
+var NOT_REPRODUCED = "The bug didn't happen this time";
+function reproduceQuestion(steps) {
+  return { question: steps.replace(/\s+/g, " ").trim().slice(0, 600), options: [REPRODUCED, NOT_REPRODUCED] };
+}
+function reproduceResult(answer, lines) {
+  const said = answer === void 0 ? "The user skipped reproducing the bug." : answer ? `The user said: ${answer}` : "The user didn't say what happened.";
+  const logs = lines.length ? `Log lines with [${DEBUG_MARKER}] printed meanwhile (terminal and debug console):
+${lines.join("\n")}` : `No [${DEBUG_MARKER}] lines were printed in the terminal or the debug console meanwhile. The code with the logging may not have run, or it ran somewhere Smart IDE can't see (a browser console, another machine): ask the user, or log to a file and read it.`;
+  return `${said}
+
+${logs}`;
+}
+function leftoverDebugLines(original, current5) {
+  const before = /* @__PURE__ */ new Map();
+  for (const l of (original ?? "").split(/\r?\n/)) {
+    if (l.includes(DEBUG_MARKER)) {
+      before.set(l.trim(), (before.get(l.trim()) ?? 0) + 1);
+    }
+  }
+  const found = [];
+  current5.split(/\r?\n/).forEach((l, i) => {
+    if (!l.includes(DEBUG_MARKER)) {
+      return;
+    }
+    const left = before.get(l.trim()) ?? 0;
+    if (left > 0) {
+      before.set(l.trim(), left - 1);
+    } else {
+      found.push({ line: i + 1, text: l.trim() });
+    }
+  });
+  return found;
+}
+function removeLines(current5, lines) {
+  const eol = current5.includes("\r\n") ? "\r\n" : "\n";
+  const drop = new Set(lines);
+  return current5.split(/\r?\n/).filter((_, i) => !drop.has(i + 1)).join(eol);
+}
+function leftoverMessage(files) {
+  return `Remove the temporary debugging before you finish. These lines contain "${DEBUG_MARKER}":
+${files.map((f) => f.lines.map((l) => `- ${f.path}:${l.line}: ${l.text.slice(0, 200)}`).join("\n")).join("\n")}`;
+}
+var DebugLogBuffer = class {
+  constructor(max = 400, now = Date.now) {
+    this.max = max;
+    this.now = now;
+  }
+  max;
+  now;
+  lines = [];
+  /** Each source's unfinished last line. */
+  partial = /* @__PURE__ */ new Map();
+  /** Output from one source (a terminal command or a debug session), in chunks that may split lines. */
+  push(source, chunk) {
+    const parts = `${this.partial.get(source) ?? ""}${chunk}`.split(/\r?\n/);
+    const rest = parts.pop() ?? "";
+    for (const line of parts) {
+      this.add(line);
+    }
+    if (rest && rest.length < 2e3) {
+      this.partial.set(source, rest);
+    } else {
+      this.partial.delete(source);
+    }
+  }
+  /** A source finished: its last line counts even without a line break. */
+  end(source) {
+    const rest = this.partial.get(source);
+    this.partial.delete(source);
+    if (rest) {
+      this.add(rest);
+    }
+  }
+  /** The marker lines printed since `time` (milliseconds), oldest first, up to `limit`. */
+  since(time, limit = 200) {
+    return this.lines.filter((l) => l.at >= time).slice(-limit).map((l) => l.text);
+  }
+  add(line) {
+    if (!line.includes(DEBUG_MARKER)) {
+      return;
+    }
+    this.lines.push({ at: this.now(), text: line.replace(/\x1b\[[0-9;?]*[A-Za-z]/g, "").trim().slice(0, 1e3) });
+    this.lines.splice(0, Math.max(0, this.lines.length - this.max));
+  }
+};
+var debugLogs = new DebugLogBuffer();
+
+// src/agent/questionText.ts
+var MAX_QUESTIONS = 3;
+var MIN_OPTIONS = 2;
+var MAX_OPTIONS = 4;
+var MAX_QUESTION_LENGTH = 300;
+var MAX_OPTION_LENGTH = 120;
+var ASK_QUESTIONS = {
+  name: "ask_questions",
+  description: `Ask the user a few short questions before planning, when the task is unclear in a way that would change what you build: which page or module, which behavior, keep or replace, which of two readings they meant. Give each question ${MIN_OPTIONS} to ${MAX_OPTIONS} likely answers; the user picks one or types their own, and may skip. Ask at most ${MAX_QUESTIONS} questions, in one call, before propose_plan and before any change. Don't ask what you can find out by reading the code, don't ask for permission (edits and commands are approved separately), and don't ask when the task is clear: most tasks need no questions.`,
+  inputSchema: {
+    type: "object",
+    properties: {
+      questions: {
+        type: "array",
+        description: `1 to ${MAX_QUESTIONS} questions.`,
+        items: {
+          type: "object",
+          properties: {
+            question: { type: "string", description: "The question, one short sentence." },
+            options: { type: "array", items: { type: "string" }, description: `${MIN_OPTIONS} to ${MAX_OPTIONS} likely answers, each a few words.` }
+          },
+          required: ["question", "options"]
+        }
+      }
+    },
+    required: ["questions"]
+  }
+};
+var QUESTIONS_INSTRUCTION = "If the task is unclear in a way that would change the plan, call ask_questions once, before propose_plan, with a few short questions and likely answers. Most tasks need no questions: read the code first, and only ask what the code can't tell you.";
+function oneLine(text) {
+  return text.replace(/\s+/g, " ").trim();
+}
+function parseQuestions(input) {
+  const raw = input?.questions;
+  if (!Array.isArray(raw) || raw.length === 0) {
+    return "questions must be a list of 1 to 3 questions.";
+  }
+  if (raw.length > MAX_QUESTIONS) {
+    return `Ask at most ${MAX_QUESTIONS} questions; pick the ones that change the plan most.`;
+  }
+  const questions = [];
+  for (const [i, q] of raw.entries()) {
+    const text = typeof q?.question === "string" ? oneLine(q.question) : "";
+    if (!text) {
+      return `Question ${i + 1} has no text.`;
+    }
+    const options = [];
+    for (const o of Array.isArray(q.options) ? q.options : []) {
+      const option = typeof o === "string" ? oneLine(o).slice(0, MAX_OPTION_LENGTH) : "";
+      if (option && !options.some((x) => x.toLowerCase() === option.toLowerCase())) {
+        options.push(option);
+      }
+    }
+    if (options.length < MIN_OPTIONS) {
+      return `Question ${i + 1} needs at least ${MIN_OPTIONS} different answers to pick from.`;
+    }
+    questions.push({ question: text.slice(0, MAX_QUESTION_LENGTH), options: options.slice(0, MAX_OPTIONS) });
+  }
+  return questions;
+}
+function answersText(questions, answers2) {
+  const given = questions.map((_, i) => oneLine(answers2?.[i] ?? ""));
+  if (!given.some(Boolean)) {
+    return "The user skipped the questions. Use your best judgement, and say in your plan what you assumed.";
+  }
+  const lines = questions.map((q, i) => `${i + 1}. ${q.question}
+   Answer: ${given[i] || "(skipped; use your best judgement and say what you assumed)"}`);
+  return `The user answered your questions. Follow their answers; they are the user's own words.
+${lines.join("\n")}`;
+}
+function cannotAsk(state) {
+  if (state.asked) {
+    return "You already asked your questions. Go ahead with the answers you have, and say in your plan what you assumed.";
+  }
+  if (state.changesStarted || state.planRequired && state.planApproved) {
+    return "Questions come before the plan and before any change. Carry on with the approved plan, and mention anything unclear in your final message.";
+  }
+  return void 0;
+}
+function pickAnswer(reply, options) {
+  const text = oneLine(reply);
+  const n = /^\d+$/.test(text) ? Number(text) : NaN;
+  return n >= 1 && n <= options.length ? options[n - 1] : text;
+}
+
 // src/agent/session.ts
 var AGENT_SYSTEM = `You are Smart AI's coding agent, working inside the user's IDE on their workspace.
 
@@ -12630,6 +13306,8 @@ function agentSettings() {
   const c = workspace.getConfiguration("smartAI.agent");
   return {
     requirePlan: c.get("requirePlan") !== false,
+    askQuestions: c.get("askQuestions") !== false,
+    subagents: c.get("subagents") !== false,
     autoApproveEdits: c.get("autoApproveEdits") === true,
     allowCommands: c.get("allowCommands") !== false,
     allowedCommands: (c.get("allowedCommands") ?? []).filter((s) => typeof s === "string" && s.trim()),
@@ -12656,6 +13334,21 @@ var AgentRun = class _AgentRun {
   id = _AgentRun.nextId++;
   planApproved = false;
   approveAllEdits = false;
+  /** Clarifying questions: whether this run may ask, whether it has, and whether it has started changing things. */
+  canAsk = false;
+  /** The skills this run can load with use_skill. */
+  skills = [];
+  /** The helper agents this run can hand tasks to, what they're told about the environment and rules, and whether one changed files. */
+  subagents = [];
+  helperContext = { environment: "", rules: "" };
+  subagentWrote = false;
+  /** Debug mode, and the times the agent tried to finish with debug lines left in. */
+  debug = false;
+  debugNudges = 0;
+  /** Debug mode: whether the logging's output has been seen (a command printed the marker, or the user reproduced the bug). */
+  sawDebugLogs = false;
+  asked = false;
+  changesStarted = false;
   /** External tools the user allowed for the rest of this run. */
   allowedTools = /* @__PURE__ */ new Set();
   /** The tools this run offers: built-in ones plus any from MCP servers. */
@@ -12676,13 +13369,24 @@ var AgentRun = class _AgentRun {
   mutationTargets = [];
   /** See `AgentRunOptions.unattended`. */
   unattended;
+  /** See `AgentRunOptions.model`. */
+  pinnedModel;
   /** The project's hooks for this run (`.smartide/hooks.json`). */
   hooks;
   /** Times the agent tried to finish with batches left, to stop asking after a few. */
   batchNudges = 0;
   /** Runs the agent on `request`, appending to `history` (the conversation so far) in place. */
   async run(request, history, token, options = {}) {
-    const modelId = this.registry.agentModelId();
+    this.debug = options.debug === true;
+    const summary = await this.runTurns(request, history, token, options);
+    if (this.debug && summary.stopReason !== "done") {
+      await this.removeDebugLines().catch((err3) => log.warn(`Debug mode cleanup: ${err3?.message ?? err3}`));
+    }
+    return summary;
+  }
+  async runTurns(request, history, token, options) {
+    this.pinnedModel = options.model;
+    const modelId = options.model ?? this.registry.agentModelId();
     this.refactor = options.refactor === true;
     this.mutationTargets = options.mutationTargets ?? [];
     this.unattended = options.unattended;
@@ -12709,17 +13413,36 @@ var AgentRun = class _AgentRun {
       return !pattern;
     });
     const mcp = mcpService();
-    const external = mcp ? await mcpToolset(mcp, /* @__PURE__ */ new Set([PROPOSE_PLAN.name, ...ALL_TOOLS.map((t) => t.spec.name), ...BROWSER_TOOLS.map((t) => t.spec.name)]), token) : void 0;
+    const external = mcp ? await mcpToolset(mcp, /* @__PURE__ */ new Set([PROPOSE_PLAN.name, ASK_QUESTIONS.name, USE_SKILL.name, RUN_SUBAGENTS.name, DEBUG_HYPOTHESES.name, REPRODUCE.name, ...ALL_TOOLS.map((t) => t.spec.name), ...BROWSER_TOOLS.map((t) => t.spec.name)]), token) : void 0;
     if (external?.failures.length) {
       log.warn(`MCP: ${external.failures.join("; ")}`);
       void window2.showWarningMessage(l10n.t("Some MCP servers are unavailable for this run: {0}", external.failures.join("; ").slice(0, 400)), l10n.t("Show MCP Servers")).then((a) => a && commands.executeCommand("smartAI.mcpServers"));
     }
     const bundle = await this.engine.build({ purpose: "chat", query: request, editor: window2.activeTextEditor, includeFile: true });
     const architecture = this.workspace.folders[0]?.uri.scheme === "file" ? await architectureFor(workspace.getWorkspaceFolder(this.workspace.folders[0].uri)) : void 0;
+    this.skills = await findSkills(this.workspace.folders.map((f) => f.uri)).catch((err3) => {
+      log.warn(`Skills: ${err3?.message ?? err3}`);
+      return [];
+    });
+    this.subagents = this.settings.subagents ? await findSubagents(this.workspace.folders.map((f) => f.uri)).catch((err3) => {
+      log.warn(`Subagents: ${err3?.message ?? err3}`);
+      return [];
+    }) : [];
+    const environment = `Environment: ${process.platform === "win32" ? "Windows" : process.platform === "darwin" ? "macOS" : "Linux"}, shell ${env.shell || "default"}. Workspace: ${this.workspace.folders.map((f) => f.name).join(", ")}.`;
+    this.helperContext = {
+      environment: [environment, this.workspace.note].filter(Boolean).join(" "),
+      rules: this.subagents.length ? (await rulesContext().catch(() => [])).map((s) => `${s.title}
+${s.text}`).join("\n\n") : ""
+    };
+    this.canAsk = this.settings.askQuestions && !this.unattended;
     const system = [
       AGENT_SYSTEM,
+      this.canAsk ? QUESTIONS_INSTRUCTION : void 0,
+      skillsPrompt(this.skills),
+      subagentsPrompt(this.subagents),
       this.refactor ? REFACTOR_SYSTEM : void 0,
-      `Environment: ${process.platform === "win32" ? "Windows" : process.platform === "darwin" ? "macOS" : "Linux"}, shell ${env.shell || "default"}. Workspace: ${this.workspace.folders.map((f) => f.name).join(", ")}.`,
+      this.debug ? DEBUG_SYSTEM : void 0,
+      environment,
       this.workspace.note,
       checks.length ? `When you finish, the IDE runs these checks: ${checks.join("; ")}.${mutationCount() && pickTestCommand(checks) ? " If you add or change tests, it then plants small bugs in the code you changed (flipped comparisons, swapped && and ||, your change undone) and expects your tests to catch them, so test the behavior, not just that the code runs." : ""}` : "This project has no check commands configured; the IDE checks your changed files for errors when you finish.",
       external?.prompt,
@@ -12732,7 +13455,7 @@ ${bundle.text}`
     this.tools = [...builtIn.filter((t) => t.risk !== "exec" || this.settings.allowCommands), ...external?.tools ?? []];
     const tools = this.tools;
     const requirePlan = this.settings.requirePlan && !this.unattended;
-    const specs = [...requirePlan ? [PROPOSE_PLAN] : [], ...this.refactor ? [FINISH_BATCH] : [], ...tools.map((t) => t.spec)];
+    const specs = [...this.canAsk ? [ASK_QUESTIONS] : [], ...this.skills.length ? [USE_SKILL] : [], ...this.subagents.length ? [RUN_SUBAGENTS] : [], ...this.debug ? [DEBUG_HYPOTHESES, ...this.unattended ? [] : [REPRODUCE]] : [], ...requirePlan ? [PROPOSE_PLAN] : [], ...this.refactor ? [FINISH_BATCH] : [], ...tools.map((t) => t.spec)];
     this.planApproved = !requirePlan;
     history.push({ role: "user", parts: [{ type: "text", text: request }] });
     let fixAttempts = 0;
@@ -12747,7 +13470,7 @@ ${bundle.text}`
       this.ui.turnStart();
       let result;
       try {
-        result = await this.registry.agentTurn(modelId, { system, messages: history, tools: specs, onNotice: (text) => this.ui.notice(text), onThinking: () => this.ui.thinking() }, token, (delta) => this.ui.text(delta));
+        result = await this.registry.agentTurn(modelId, { system, messages: history, tools: specs, onNotice: (text) => this.ui.notice(text), onThinking: () => this.ui.thinking() }, token, (delta) => this.ui.text(delta), "agent", !!this.pinnedModel);
       } catch (err3) {
         if (token.isCancellationRequested) {
           return this.finish({ stopReason: "cancelled" }, lastCheck);
@@ -12783,6 +13506,17 @@ ${bundle.text}`
         const pending = this.checkpoints.changesSince(this.id, this.batchMark).length;
         history.push({ role: "user", parts: [{ type: "text", text: pending ? `Batch ${this.currentBatch} has changes that haven't been checked. Call finish_batch with batch ${this.currentBatch} now.` : nextBatchInstruction(this.batches, this.currentBatch) }] });
         continue;
+      }
+      if (!calls.length && this.debug && !token.isCancellationRequested) {
+        const leftovers = await this.debugLeftovers();
+        if (leftovers.length && this.debugNudges < 2) {
+          this.debugNudges++;
+          history.push({ role: "user", parts: [{ type: "text", text: leftoverMessage(leftovers) }] });
+          continue;
+        }
+        if (leftovers.length && await this.removeDebugLines()) {
+          changedSinceCheck = true;
+        }
       }
       if (!calls.length) {
         const changed = this.checkpoints.changedFiles(this.id);
@@ -12836,8 +13570,9 @@ ${lastCheck.report}` }] });
           history.push({ role: "user", parts: results });
           return this.finish({ stopReason: "planRejected" }, lastCheck);
         }
-        if (!outcome.isError && ["edit_file", "edit_notebook", "create_file", "rename_symbol"].includes(call.name)) {
+        if (!outcome.isError && ["edit_file", "edit_notebook", "create_file", "rename_symbol"].includes(call.name) || this.subagentWrote) {
           changedSinceCheck = true;
+          this.subagentWrote = false;
         }
         const input = call.input;
         const renames = this.refactor && call.name === "edit_file" && !outcome.isError && typeof input?.old_text === "string" && typeof input.new_text === "string" ? renamesIn(input.old_text, input.new_text) : [];
@@ -12852,7 +13587,22 @@ This edit only renames ${renames.map(([a, b]) => `${a} to ${b}`).join(", ")}. Fo
     }
     return this.finish({ stopReason: "turnLimit", message: l10n.t("Stopped after {0} steps (smartAI.agent.maxTurns).", maxTurns) }, lastCheck);
   }
-  async handleCall(call, checks, token) {
+  async handleCall(call, checks, token, ui = this.ui) {
+    if (call.name === ASK_QUESTIONS.name && this.canAsk) {
+      return this.askQuestions(call.input, token);
+    }
+    if (call.name === USE_SKILL.name && this.skills.length) {
+      return this.useSkill(call.input);
+    }
+    if (call.name === RUN_SUBAGENTS.name && this.subagents.length) {
+      return this.runSubagents(call.input, checks, token);
+    }
+    if (call.name === DEBUG_HYPOTHESES.name && this.debug) {
+      return this.recordHypotheses(call.input, ui);
+    }
+    if (call.name === REPRODUCE.name && this.debug && !this.unattended) {
+      return this.reproduce(call.input, token);
+    }
     if (call.name === PROPOSE_PLAN.name) {
       const problem = validateToolInput(PROPOSE_PLAN.inputSchema, call.input);
       if (problem) {
@@ -12862,7 +13612,7 @@ This edit only renames ${renames.map(([a, b]) => `${a} to ${b}`).join(", ")}. Fo
         return { content: "A plan is already approved. Continue with it." };
       }
       const { summary, steps } = call.input;
-      const decision2 = await this.ui.plan(this.id, summary, steps, checks);
+      const decision2 = await ui.plan(this.id, summary, steps, checks);
       audit("agent.tool", { runId: this.id, tool: "propose_plan", decision: decision2.approved ? "approved" : "rejected", summary: auditPrompt(summary), steps: steps.length });
       if (!decision2.approved) {
         return "planRejected";
@@ -12901,14 +13651,14 @@ ${decision2.text}` };
       checkpoints: this.checkpoints,
       index: this.engine.index,
       workspace: this.workspace,
-      onOutput: (chunk) => this.ui.stepOutput(stepId, chunk),
+      onOutput: (chunk) => ui.stepOutput(stepId, chunk),
       recordProvenance: (uri, before, after) => this.provenance?.record(uri, before, after, { model: this.answeringModel || this.registry.agentModelId(), feature: "agent", runId: this.id })
     };
     const prepared = await prepareCall(tool, call.input, ctx);
     if (isOutcome(prepared)) {
       const target = call.input;
       const subject = typeof target?.path === "string" ? ` ${target.path}` : typeof target?.command === "string" ? `: ${target.command}` : "";
-      this.ui.step({ runId: this.id, stepId, tool: call.name, risk: tool.risk, title: `${call.name}${subject}`.slice(0, 200), detail: prepared.content, status: "error" });
+      ui.step({ runId: this.id, stepId, tool: call.name, risk: tool.risk, title: `${call.name}${subject}`.slice(0, 200), detail: prepared.content, status: "error" });
       if (tool.risk !== "read") {
         audit("agent.tool", { runId: this.id, step: stepId, tool: call.name, risk: tool.risk, target: auditTarget(call.input, tool.risk), decision: "refused", reason: prepared.content.slice(0, 500) });
       }
@@ -12924,7 +13674,7 @@ ${decision2.text}` };
     };
     const hookStop = await this.hooks?.before(hookStep, token);
     if (hookStop) {
-      this.ui.step({ runId: this.id, stepId, tool: call.name, risk: tool.risk, title: prepared.title, detail: hookStop, status: "rejected" });
+      ui.step({ runId: this.id, stepId, tool: call.name, risk: tool.risk, title: prepared.title, detail: hookStop, status: "rejected" });
       audit("agent.tool", { runId: this.id, step: stepId, tool: call.name, risk: tool.risk, target: auditTarget(call.input, tool.risk), decision: "hookBlocked", reason: hookStop.slice(0, 500) });
       return { content: `A project hook stopped this step. Don't retry it as is; follow the hook's reason, or explain in your final message why it couldn't be done.
 ${hookStop}`, isError: true };
@@ -12939,19 +13689,19 @@ ${hookStop}`, isError: true };
       const allowed = warnings.length === 0 && (tool.risk === "write" || tool.risk === "exec" && isAllowedCommand(prepared.detail ?? "", this.unattended.allowedCommands));
       if (!allowed) {
         audit("agent.tool", { runId: this.id, step: stepId, tool: call.name, risk: tool.risk, target: auditTarget(call.input, tool.risk), decision: "refusedUnattended", warnings });
-        this.ui.step({ ...info, status: "rejected" });
+        ui.step({ ...info, status: "rejected" });
         return { content: `Nobody is watching this run, so this ${tool.risk === "exec" ? "command isn't on the job's list of allowed commands" : warnings.length ? "step, which raised safety warnings, can't be approved" : "tool call can't be approved"}. Don't retry it; do what you can without it, and say in your final message what was skipped and why.`, isError: true };
       }
       decision = "unattended";
     } else if (needsApproval) {
-      const answer = await this.ui.approval({ ...info, status: "awaitingApproval" });
+      const answer = await ui.approval({ ...info, status: "awaitingApproval" });
       if (token.isCancellationRequested) {
         return { content: "Cancelled by the user.", isError: true };
       }
       decision = answer === "reject" ? "rejected" : answer === "approveAll" ? "approvedAll" : "approved";
       if (answer === "reject") {
         audit("agent.tool", { runId: this.id, step: stepId, tool: call.name, risk: tool.risk, target: auditTarget(call.input, tool.risk), decision, warnings });
-        this.ui.step({ ...info, status: "rejected" });
+        ui.step({ ...info, status: "rejected" });
         return { content: `The user rejected this ${tool.risk === "exec" ? "command" : tool.risk === "external" ? "tool call" : "change"}. Don't retry it as is; ask or take another approach.`, isError: true };
       }
       if (answer === "approveAll" && tool.risk === "write") {
@@ -12960,12 +13710,18 @@ ${hookStop}`, isError: true };
         this.allowedTools.add(tool.spec.name);
       }
     }
-    this.ui.step(info);
+    if (tool.risk !== "read" && !tool.readOnly) {
+      this.changesStarted = true;
+    }
+    ui.step(info);
     let outcome;
     try {
       outcome = await prepared.run();
     } catch (err3) {
       outcome = { content: `${call.name} failed: ${err3?.message ?? err3}`, isError: true };
+    }
+    if (this.debug && tool.risk === "exec" && outcome.content.includes(DEBUG_MARKER)) {
+      this.sawDebugLogs = true;
     }
     if (!outcome.isError && this.hooks) {
       const note = await this.hooks.after(hookStep, token);
@@ -12976,12 +13732,208 @@ ${note}` };
       }
     }
     const shot = outcome.images?.[0];
-    this.ui.step({ ...info, status: outcome.isError ? "error" : "done", output: outcome.content.slice(0, 4e3), canUndo: tool.risk === "write" && this.checkpoints.canUndoStep(stepId), ...shot ? { image: `data:${shot.mimeType};base64,${shot.data}` } : {} });
+    ui.step({ ...info, status: outcome.isError ? "error" : "done", output: outcome.content.slice(0, 4e3), canUndo: tool.risk === "write" && this.checkpoints.canUndoStep(stepId), ...shot ? { image: `data:${shot.mimeType};base64,${shot.data}` } : {} });
     log.info(`Agent ${stepId} ${call.name}: ${outcome.isError ? "error" : "ok"}`);
     if (tool.risk !== "read") {
       audit("agent.tool", { runId: this.id, step: stepId, tool: call.name, risk: tool.risk, target: auditTarget(call.input, tool.risk), decision, warnings, outcome: outcome.isError ? "error" : "ok", ...tool.risk === "exec" ? { exitCode: outcome.exitCode ?? null } : {} });
     }
     return outcome;
+  }
+  /** Debug mode: shows the likely causes on one card, updated each time the agent changes them. */
+  recordHypotheses(input, ui) {
+    const parsed = parseHypotheses(input);
+    if (typeof parsed === "string") {
+      return { content: `Invalid input for debug_hypotheses: ${parsed}`, isError: true };
+    }
+    const notYet = undecidedYet(parsed, this.sawDebugLogs);
+    if (notYet) {
+      return { content: notYet, isError: true };
+    }
+    const text = hypothesesText(parsed);
+    ui.step({ runId: this.id, stepId: `${this.id}.hypotheses`, tool: DEBUG_HYPOTHESES.name, risk: "read", title: hypothesesTitle(parsed), status: "done", output: text });
+    audit("agent.tool", { runId: this.id, tool: DEBUG_HYPOTHESES.name, hypotheses: parsed.length, confirmed: parsed.filter((h) => h.status === "confirmed").length, ruledOut: parsed.filter((h) => h.status === "ruled out").length });
+    return { content: `Recorded:
+${text}` };
+  }
+  /** Debug mode: asks the user to reproduce the bug, then returns what they said and the log lines printed meanwhile. */
+  async reproduce(input, token) {
+    const problem = validateToolInput(REPRODUCE.inputSchema, input);
+    if (problem) {
+      return { content: `Invalid input for reproduce: ${problem}`, isError: true };
+    }
+    const started = Date.now();
+    const answers2 = await this.ui.questions(this.id, `${this.id}.r${++this.stepCounter}`, [reproduceQuestion(input.steps)], "reproduce");
+    if (token.isCancellationRequested) {
+      return { content: "Cancelled by the user.", isError: true };
+    }
+    const lines = debugLogs.since(started).map(redactSecrets);
+    this.sawDebugLogs ||= answers2 !== void 0 || lines.length > 0;
+    audit("agent.tool", { runId: this.id, tool: REPRODUCE.name, answered: answers2 !== void 0, logLines: lines.length });
+    return { content: reproduceResult(answers2?.[0], lines) };
+  }
+  /** Debug mode: the marker lines the agent added that are still in the files it changed. */
+  async debugLeftovers() {
+    const found = [];
+    for (const uri of this.checkpoints.changedFiles(this.id)) {
+      const current5 = await workspace.openTextDocument(uri).then((d) => d.getText(), () => void 0);
+      if (current5 === void 0) {
+        continue;
+      }
+      const lines = leftoverDebugLines(this.checkpoints.originalContent(this.id, uri).content, current5);
+      if (lines.length) {
+        found.push({ uri, path: relativePath(this.workspace, uri), lines });
+      }
+    }
+    return found;
+  }
+  /** Debug mode: removes the marker lines the agent left, as an undoable step. Returns how many were removed. */
+  async removeDebugLines() {
+    let removed = 0;
+    for (const file of await this.debugLeftovers()) {
+      const before = (await workspace.openTextDocument(file.uri)).getText();
+      const after = removeLines(before, file.lines.map((l) => l.line));
+      const stepId = `${this.id}.${++this.stepCounter}`;
+      this.checkpoints.record(this.id, stepId, file.uri, before, after);
+      await writeDocument(file.uri, after);
+      removed += file.lines.length;
+      this.ui.step({ runId: this.id, stepId, tool: "remove_debug_lines", risk: "write", title: `Removed ${file.lines.length} debug line${file.lines.length > 1 ? "s" : ""} from ${file.path}`, status: "done", output: file.lines.map((l) => `${l.line}: ${l.text}`).join("\n").slice(0, 4e3), canUndo: this.checkpoints.canUndoStep(stepId) });
+    }
+    if (removed) {
+      audit("agent.tool", { runId: this.id, tool: "remove_debug_lines", removed });
+    }
+    return removed;
+  }
+  /** Runs helper agents in parallel, each with its own context, tools and model, and returns only their answers. */
+  async runSubagents(input, checks, token) {
+    const tasks = parseSubagentTasks(input, this.subagents);
+    if (typeof tasks === "string") {
+      return { content: `Invalid input for run_subagents: ${tasks}`, isError: true };
+    }
+    const results = await Promise.all(tasks.map(async ({ agent, task }) => {
+      const stepId = `${this.id}.${++this.stepCounter}`;
+      const info = { runId: this.id, stepId, tool: RUN_SUBAGENTS.name, risk: "read", title: `Subagent ${agent.name}: ${task.split("\n")[0]}`.slice(0, 200), detail: task.slice(0, 2e3), status: "running" };
+      this.ui.step(info);
+      const result = await this.runSubagent(agent, task, checks, token);
+      this.ui.step({ ...info, status: result.failed ? "error" : "done", output: result.answer.slice(0, 4e3) });
+      audit("agent.subagent", { runId: this.id, step: stepId, agent: agent.name, builtIn: agent.where === "built in", model: result.model, task: auditPrompt(task), turns: result.turns, steps: result.steps, outcome: result.failed ? "failed" : "ok" });
+      return { agent: agent.name, task, answer: result.answer, failed: result.failed };
+    }));
+    return { content: subagentResults(results), isError: results.every((r) => r.failed) };
+  }
+  /** One helper's own loop: a fresh conversation, its tools (each still approved and audited as usual) and its model. */
+  async runSubagent(def, task, checks, token) {
+    let modelId = this.registry.modelFor("subagent");
+    if (this.pinnedModel) {
+      modelId = this.pinnedModel;
+    } else if (def.model && this.registry.find(def.model)) {
+      modelId = def.model;
+    } else if (def.model) {
+      log.warn(`Subagent ${def.name} names model "${def.model}", which is not in smartAI.models; using the subagent model`);
+    }
+    const allowed = subagentTools(def, this.tools.map((t) => ({ name: t.spec.name, risk: t.risk })));
+    const specs = this.tools.filter((t) => allowed.includes(t.spec.name)).map((t) => t.spec);
+    const system = subagentSystem(def, this.helperContext.environment, this.helperContext.rules);
+    const label = (s) => ({ ...s, title: `${def.name} \u203A ${s.title}` });
+    const ui = { ...this.ui, step: (s) => this.ui.step(label(s)), approval: (s) => this.ui.approval(label(s)), text: () => {
+    } };
+    const history = [{ role: "user", parts: [{ type: "text", text: task }] }];
+    const textOf = (parts) => parts.map((p) => p.type === "text" ? p.text : "").join("").trim();
+    let steps = 0;
+    for (let turn = 1; turn <= SUBAGENT_MAX_TURNS + 1; turn++) {
+      if (token.isCancellationRequested) {
+        return { answer: "Cancelled by the user.", failed: true, model: modelId, turns: turn - 1, steps };
+      }
+      const last = turn > SUBAGENT_MAX_TURNS;
+      if (last) {
+        history.push({ role: "user", parts: [{ type: "text", text: "You are out of steps. Stop now and report what you found so far, and what is left undone." }] });
+      }
+      let result;
+      try {
+        result = await this.registry.agentTurn(modelId, { system, messages: history, tools: last ? [] : specs, onNotice: (text) => this.ui.notice(text) }, token, () => {
+        }, "subagent", !!this.pinnedModel);
+      } catch (err3) {
+        return { answer: `The helper failed: ${err3?.message ?? err3}`, failed: true, model: modelId, turns: turn, steps };
+      }
+      history.push(result.message);
+      const calls = result.message.parts.filter((p) => p.type === "toolCall");
+      if (result.stop === "pause") {
+        continue;
+      }
+      if (!calls.length || last || result.stop === "refusal") {
+        return { answer: textOf(result.message.parts), failed: result.stop === "refusal", model: result.modelId ?? modelId, turns: turn, steps };
+      }
+      const results = [];
+      for (const call of calls) {
+        if (result.stop === "maxTokens") {
+          results.push({ type: "toolResult", id: call.id, name: call.name, content: "Not run: your response hit the output limit, so this input may be incomplete. Use smaller steps.", isError: true });
+          continue;
+        }
+        if (!allowed.includes(call.name)) {
+          results.push({ type: "toolResult", id: call.id, name: call.name, content: `You don't have the tool "${call.name}". Your tools: ${allowed.join(", ")}.`, isError: true });
+          continue;
+        }
+        const tool = this.tools.find((t) => t.spec.name === call.name);
+        if (tool && tool.risk !== "read" && !tool.readOnly && !this.planApproved) {
+          results.push({ type: "toolResult", id: call.id, name: call.name, content: "Changing files or running commands needs the main agent's plan approved first. Don't retry; finish with what you can do by reading, and say in your answer what needs the plan.", isError: true });
+          continue;
+        }
+        steps++;
+        const outcome = await this.handleCall(call, checks, token, ui);
+        if (outcome === "planRejected") {
+          results.push({ type: "toolResult", id: call.id, name: call.name, content: "Not available.", isError: true });
+          continue;
+        }
+        if (!outcome.isError && ["edit_file", "edit_notebook", "create_file", "rename_symbol"].includes(call.name)) {
+          this.subagentWrote = true;
+        }
+        results.push({ type: "toolResult", id: call.id, name: call.name, content: outcome.content, isError: outcome.isError, ...outcome.images?.length ? { images: outcome.images } : {} });
+      }
+      history.push({ role: "user", parts: results });
+      limitImages(history, MAX_IMAGES_IN_HISTORY);
+    }
+    return { answer: "", failed: true, model: modelId, turns: SUBAGENT_MAX_TURNS, steps };
+  }
+  /** Loads a skill's instructions, or one of its files, for the agent. Reading, so it needs no approval. */
+  async useSkill(input) {
+    const problem = validateToolInput(USE_SKILL.inputSchema, input);
+    if (problem) {
+      return { content: `Invalid input for use_skill: ${problem}`, isError: true };
+    }
+    const { name, file } = input;
+    const skill = this.skills.find((s) => s.name === name.trim().toLowerCase());
+    if (!skill) {
+      return { content: `There is no skill named "${name}". The skills are: ${this.skills.map((s) => s.name).join(", ")}.`, isError: true };
+    }
+    const stepId = `${this.id}.${++this.stepCounter}`;
+    const title = file?.trim() ? `Skill ${skill.name}: ${file.trim()}` : `Use skill ${skill.name}`;
+    let outcome;
+    if (file?.trim()) {
+      outcome = await readSkillFile(skill, file);
+    } else {
+      outcome = { content: skillText(skill, skill.where, await skillFiles(skill.folder)) };
+    }
+    this.ui.step({ runId: this.id, stepId, tool: USE_SKILL.name, risk: "read", title, detail: outcome.isError ? outcome.content : skill.where, status: outcome.isError ? "error" : "done" });
+    audit("agent.tool", { runId: this.id, step: stepId, tool: USE_SKILL.name, skill: skill.name, personal: skill.personal, file: !!file?.trim(), outcome: outcome.isError ? "error" : "ok" });
+    return outcome;
+  }
+  /** The agent's clarifying questions: shown to the user once, before the plan and any change. */
+  async askQuestions(input, token) {
+    const refusal = cannotAsk({ asked: this.asked, changesStarted: this.changesStarted, planApproved: this.planApproved, planRequired: this.settings.requirePlan });
+    if (refusal) {
+      return { content: refusal, isError: true };
+    }
+    const questions = parseQuestions(input);
+    if (typeof questions === "string") {
+      return { content: `Invalid input for ask_questions: ${questions}`, isError: true };
+    }
+    this.asked = true;
+    const answers2 = await this.ui.questions(this.id, `${this.id}.q${++this.stepCounter}`, questions);
+    const answered = answers2?.filter((a) => a.trim()).length ?? 0;
+    audit("agent.tool", { runId: this.id, tool: "ask_questions", questions: questions.length, asked: auditPrompt(questions.map((q) => q.question).join(" | ")), answered, decision: answered ? "answered" : "skipped" });
+    if (token.isCancellationRequested) {
+      return { content: "Cancelled by the user.", isError: true };
+    }
+    return { content: answersText(questions, answers2) };
   }
   /**
    * Large refactor mode: checks the files the batch changed. A failure goes back to the agent to fix (up to the
@@ -13052,10 +14004,10 @@ ${result.report}`, isError: true };
     }
     const breaks = [];
     for (const uri of changed) {
-      const path15 = relativePath(this.workspace, uri);
+      const path17 = relativePath(this.workspace, uri);
       const after = await currentText(uri);
-      for (const v of newViolations(path15, this.checkpoints.originalContent(this.id, uri).content ?? void 0, after, architecture.rules)) {
-        breaks.push(describeViolation(path15, v));
+      for (const v of newViolations(path17, this.checkpoints.originalContent(this.id, uri).content ?? void 0, after, architecture.rules)) {
+        breaks.push(describeViolation(path17, v));
       }
     }
     if (!breaks.length) {
@@ -13165,7 +14117,7 @@ ${s.text}`).join("\n\n");
 
 // src/contextEngine/history.ts
 var import_node_child_process4 = require("node:child_process");
-var path11 = __toESM(require("node:path"));
+var path13 = __toESM(require("node:path"));
 init_log();
 var MAX_COMMITS = 5;
 var MAX_CHARS = 4e3;
@@ -13183,12 +14135,12 @@ function repositoryFor(doc) {
     return void 0;
   }
   const api = ext.exports.getAPI(1);
-  const repo = api.repositories.filter((r) => doc.uri.fsPath.toLowerCase().startsWith(r.rootUri.fsPath.toLowerCase() + path11.sep)).sort((a, b) => b.rootUri.fsPath.length - a.rootUri.fsPath.length)[0];
+  const repo = api.repositories.filter((r) => doc.uri.fsPath.toLowerCase().startsWith(r.rootUri.fsPath.toLowerCase() + path13.sep)).sort((a, b) => b.rootUri.fsPath.length - a.rootUri.fsPath.length)[0];
   if (!repo) {
     return void 0;
   }
   const root = repo.rootUri.fsPath;
-  return { git: api.git.path, root, relative: path11.relative(root, doc.uri.fsPath).replace(/\\/g, "/") };
+  return { git: api.git.path, root, relative: path13.relative(root, doc.uri.fsPath).replace(/\\/g, "/") };
 }
 async function historyContext(doc, range) {
   const repo = repositoryFor(doc);
@@ -13211,36 +14163,6 @@ async function historyContext(doc, range) {
     log.trace(`git history unavailable: ${err3?.message ?? err3}`);
     return [];
   }
-}
-
-// src/contextEngine/rules.ts
-init_util();
-var MAX_RULES_CHARS = 8e3;
-async function rulesContext() {
-  const config = workspace.getConfiguration("smartAI");
-  const sections = [];
-  const org = config.get("rules.organization")?.trim();
-  if (org) {
-    sections.push({ kind: "rules", title: "Organization coding rules (follow these)", source: "smartAI.rules.organization", text: org.slice(0, MAX_RULES_CHARS), priority: 0 });
-  }
-  if (workspace.isTrusted) {
-    const excludes = excludePatterns().map(globToRegExp);
-    const files = (config.get("rules.files") ?? []).filter((f) => typeof f === "string" && f && !f.includes("..") && !matchesAnyGlob(f, excludes));
-    for (const folder of workspace.workspaceFolders ?? []) {
-      for (const file of files) {
-        const uri = Uri.joinPath(folder.uri, file);
-        try {
-          const text = new TextDecoder().decode(await workspace.fs.readFile(uri)).trim();
-          if (text) {
-            sections.push({ kind: "rules", title: "Project coding rules (follow these)", source: workspace.asRelativePath(uri), text: text.slice(0, MAX_RULES_CHARS), priority: 1 });
-            break;
-          }
-        } catch {
-        }
-      }
-    }
-  }
-  return sections;
 }
 
 // src/contextEngine/symbols.ts
@@ -13525,6 +14447,10 @@ function isUnavailable(err3) {
   }
   const status = err3?.status;
   return typeof status === "number" && UNAVAILABLE_STATUSES.has(status);
+}
+var PINNED_WAITS_MS = [2e4, 6e4];
+function pinnedWaitMs(err3, failures) {
+  return isUnavailable(err3) && !(err3 instanceof ProviderError && err3.noQuota) ? PINNED_WAITS_MS[failures] : void 0;
 }
 var ModelPauses = class {
   constructor(now = Date.now) {
@@ -13816,10 +14742,13 @@ var ModelRegistry = class {
       case "test":
         return this.selectedId("chat");
       case "agent":
+      case "subagent":
       case "securityReview":
         return config.get("agent.model") || this.selectedId("chat");
       case "review":
         return config.get("review.model") || this.selectedId("edit");
+      case "judge":
+        return config.get("review.model") || config.get("agent.model") || this.selectedId("chat");
       case "completion":
         return this.selectedId("completion");
       default:
@@ -13919,11 +14848,11 @@ var ModelRegistry = class {
     return { id: target.id || this.modelFor(target.task), task: target.task };
   }
   /** Applies the budget, then resolves the model and loads its provider. The budget may move the request to its fallback model. */
-  async prepare(id, task) {
+  async prepare(id, task, pinned = false) {
     const config = this.find(id);
     if (config && this.usage) {
       const gate = this.usage.gate(config, (other) => this.find(other));
-      if (gate.action === "block") {
+      if (gate.action === "block" || gate.action === "switch" && pinned) {
         audit("budget.blocked", { task, model: id, reason: gate.reason });
         throw new ProviderError(l10n.t("{0} Raise smartAI.budget, or use a model without a price, such as a local Ollama model.", gate.reason), 402);
       }
@@ -14055,28 +14984,39 @@ var ModelRegistry = class {
    * One agent turn with tools, logged and accounted like other requests (metadata only). When the model
    * fails before writing anything, the turn goes to the next fallback model; the returned turn says which model answered.
    */
-  async agentTurn(requested, request, token, onText) {
-    const candidates = this.plan(requested, "agent", request.onNotice);
-    for (let i = 0; ; i++) {
+  async agentTurn(requested, request, token, onText, task = "agent", pinned = false) {
+    const candidates = pinned ? [requested] : this.plan(requested, task, request.onNotice);
+    for (let i = 0, waits = 0; ; i++) {
       let produced = false;
       try {
-        const turn = await this.agentTurnOne(candidates[i], request, token, (delta) => {
+        const turn = await this.agentTurnOne(candidates[i], request, token, task, pinned, (delta) => {
           produced = true;
           onText(delta);
         });
         this.pauses.succeeded(candidates[i]);
         return turn;
       } catch (err3) {
-        const paused = this.recordFailure("agent", candidates[i], err3, token);
+        const paused = this.recordFailure(task, candidates[i], err3, token);
+        const wait = pinned && !produced && !token.isCancellationRequested ? pinnedWaitMs(err3, waits) : void 0;
+        if (wait !== void 0) {
+          waits++;
+          request.onNotice?.(l10n.t("{0} failed ({1}). Trying it again in {2} seconds.", this.label(requested), errorSummary(err3), wait / 1e3));
+          await sleep(wait, token);
+          if (token.isCancellationRequested) {
+            throw err3;
+          }
+          i--;
+          continue;
+        }
         if (produced || i >= candidates.length - 1 || !this.canFallBack(err3, token)) {
           throw err3;
         }
-        this.fallingBack("agent", candidates[i], candidates[i + 1], err3, paused, request.onNotice);
+        this.fallingBack(task, candidates[i], candidates[i + 1], err3, paused, request.onNotice);
       }
     }
   }
-  async agentTurnOne(requested, request, token, onText) {
-    const { id, model, provider } = await this.prepare(requested, "agent");
+  async agentTurnOne(requested, request, token, task, pinned, onText) {
+    const { id, model, provider } = await this.prepare(requested, task, pinned);
     const started = Date.now();
     const chars = { input: request.system.length + JSON.stringify(request.messages).length, output: 0 };
     let reported;
@@ -14095,7 +15035,7 @@ var ModelRegistry = class {
       outcome = `error${err3?.status ? ` ${err3.status}` : ""}`;
       throw err3;
     } finally {
-      this.account(id, "agent", model, started, chars, reported, outcome, `, ${request.messages.length} messages`);
+      this.account(id, task, model, started, chars, reported, outcome, `, ${request.messages.length} messages`);
     }
   }
   /** Collects a whole streamed response. */
@@ -14144,7 +15084,7 @@ async function loadProvider(kind) {
 }
 
 // src/cli/cliText.ts
-var path13 = __toESM(require("path"));
+var path15 = __toESM(require("path"));
 
 // src/review/diff.ts
 var MAX_CELLS = 4e6;
@@ -14239,6 +15179,8 @@ Options:
                          The default when there's no terminal to ask in.
       --allow <prefix>   Allow commands starting with this without asking (repeatable), e.g. --allow "npm test".
       --refactor         Large refactor mode: plan in batches and check each one.
+      --debug            Debug mode: test likely causes with temporary logging, fix the one confirmed,
+                         and remove the logging. Give it a command that shows the bug.
       --json             Print events as JSON lines instead of text.
       --user-data <dir>  Smart IDE's user data folder (default: found automatically).
       --list-models      List the configured models and exit.
@@ -14254,7 +15196,7 @@ Exit codes: 0 done (checks passed or none), 1 checks failed or the run failed, 2
 
 ${BETA_NOTICE}`;
 function parseCliArgs(argv) {
-  const o = { task: "", yes: false, unattended: false, allow: [], refactor: false, json: false, verbose: false, help: false, version: false, listModels: false };
+  const o = { task: "", yes: false, unattended: false, allow: [], refactor: false, debug: false, json: false, verbose: false, help: false, version: false, listModels: false };
   const words = [];
   for (let i = 0; i < argv.length; i++) {
     const a = argv[i];
@@ -14286,6 +15228,9 @@ function parseCliArgs(argv) {
         break;
       case "--refactor":
         o.refactor = true;
+        break;
+      case "--debug":
+        o.debug = true;
         break;
       case "--json":
         o.json = true;
@@ -14355,9 +15300,9 @@ function parseJsonc(text) {
   return value && typeof value === "object" && !Array.isArray(value) ? value : {};
 }
 function userDataCandidates(platform, env2, home) {
-  const join8 = platform === "win32" ? path13.win32.join : path13.posix.join;
-  const base = platform === "win32" ? env2.APPDATA ?? join8(home, "AppData", "Roaming") : platform === "darwin" ? join8(home, "Library", "Application Support") : env2.XDG_CONFIG_HOME ?? join8(home, ".config");
-  return [env2.SMARTIDE_USER_DATA, join8(base, "Smart IDE"), join8(base, "code-oss-dev")].filter((p) => !!p);
+  const join10 = platform === "win32" ? path15.win32.join : path15.posix.join;
+  const base = platform === "win32" ? env2.APPDATA ?? join10(home, "AppData", "Roaming") : platform === "darwin" ? join10(home, "Library", "Application Support") : env2.XDG_CONFIG_HOME ?? join10(home, ".config");
+  return [env2.SMARTIDE_USER_DATA, join10(base, "Smart IDE"), join10(base, "code-oss-dev")].filter((p) => !!p);
 }
 function mergeSettings(user, folder) {
   return { ...user, ...folder };
@@ -14433,7 +15378,7 @@ function fileMemento(file) {
     update: async (key, value) => {
       await loaded;
       data[key] = value;
-      await import_fs3.promises.mkdir(path14.dirname(file), { recursive: true });
+      await import_fs3.promises.mkdir(path16.dirname(file), { recursive: true });
       await import_fs3.promises.writeFile(file, JSON.stringify(data, null, "	"));
     },
     ready: loaded
@@ -14464,20 +15409,20 @@ async function main(argv) {
 `);
     return 2;
   }
-  const folder = path14.resolve(options.folder ?? process.cwd());
+  const folder = path16.resolve(options.folder ?? process.cwd());
   if (!await import_fs3.promises.stat(folder).then((s) => s.isDirectory(), () => false)) {
     process.stderr.write(`smart-ai: ${folder} isn't a folder.
 `);
     return 2;
   }
-  let userData = options.userData && path14.resolve(options.userData);
-  let userSettings = userData ? await readSettings(path14.join(userData, "User", "settings.json")) : {};
+  let userData = options.userData && path16.resolve(options.userData);
+  let userSettings = userData ? await readSettings(path16.join(userData, "User", "settings.json")) : {};
   if (!userData) {
-    for (const candidate of userDataCandidates(process.platform, process.env, os4.homedir())) {
-      if (!await exists2(path14.join(candidate, "User"))) {
+    for (const candidate of userDataCandidates(process.platform, process.env, os6.homedir())) {
+      if (!await exists2(path16.join(candidate, "User"))) {
         continue;
       }
-      const found = await readSettings(path14.join(candidate, "User", "settings.json"));
+      const found = await readSettings(path16.join(candidate, "User", "settings.json"));
       if (!userData || Array.isArray(found["smartAI.models"])) {
         userData = candidate;
         userSettings = found;
@@ -14487,7 +15432,7 @@ async function main(argv) {
       }
     }
   }
-  const settings = mergeSettings(userSettings, await readSettings(path14.join(folder, ".vscode", "settings.json")));
+  const settings = mergeSettings(userSettings, await readSettings(path16.join(folder, ".vscode", "settings.json")));
   const interactive = !options.unattended && !options.json && !!process.stdin.isTTY;
   if (options.model) {
     settings["smartAI.routing.tasks"] = { ...settings["smartAI.routing.tasks"] ?? {}, agent: options.model };
@@ -14496,6 +15441,9 @@ async function main(argv) {
     settings["smartAI.agent.allowedCommands"] = [...settings["smartAI.agent.allowedCommands"] ?? [], ...options.allow];
   }
   settings["smartAI.agent.browser.enabled"] = false;
+  if (options.yes) {
+    settings["smartAI.agent.askQuestions"] = false;
+  }
   const rl = interactive ? readline.createInterface({ input: process.stdin, output: process.stderr }) : void 0;
   const cts = new CancellationTokenSource();
   const stopAsking = new AbortController();
@@ -14525,7 +15473,7 @@ ${dim("Stopping. Press Ctrl+C again to quit now.")}
   Object.assign(cliHost, {
     folder,
     // This file is extensions/smart-ai/cli/smart-ai.js in the app; its root holds the bundled ripgrep.
-    appRoot: path14.resolve(__dirname, "..", "..", ".."),
+    appRoot: path16.resolve(__dirname, "..", "..", ".."),
     settings,
     ask: async (kind, message, items, modal) => {
       if (!items.length || !rl) {
@@ -14564,19 +15512,19 @@ ${items.map((item, i) => `  ${i + 1}. ${item.label}${item.description ? dim(`  $
     const logger = { trace: () => void 0, info: write("info"), warn: write("warn"), error: write("error") };
     setLogger(logger);
   }
-  const storage = userData ? path14.join(userData, "User", "globalStorage", "smart-ide.smart-ai") : path14.join(os4.homedir(), ".smart-ide", "smart-ai");
-  const auditLog = new AuditLog(path14.join(storage, "audit"));
+  const storage = userData ? path16.join(userData, "User", "globalStorage", "smart-ide.smart-ai") : path16.join(os6.homedir(), ".smart-ide", "smart-ai");
+  const auditLog = new AuditLog(path16.join(storage, "audit"));
   setAuditLog(auditLog);
   const policy = new PolicyService();
   await policy.reload();
-  audit("session.start", { version: "0.1.0", client: "cli", workspace: [path14.basename(folder)], trusted: true, policySources: [...new Set(Object.values(policy.current.origins).flat())] });
+  audit("session.start", { version: "0.1.0", client: "cli", workspace: [path16.basename(folder)], trusted: true, policySources: [...new Set(Object.values(policy.current.origins).flat())] });
   const secrets = { get: async () => void 0, store: async () => void 0, delete: async () => void 0, keys: async () => [], onDidChange: () => ({ dispose() {
   } }) };
   const registry = new ModelRegistry(secrets);
   if (options.listModels) {
     const models = registry.models();
     process.stdout.write(models.length ? `${models.map((m) => `${m.id}	${m.label || m.id}	${m.provider} \xB7 ${m.model}${m.id === registry.agentModelId() ? "	(agent)" : ""}`).join("\n")}
-` : `No models are configured${userData ? ` in ${path14.join(userData, "User", "settings.json")}` : ""}. Add them in Smart IDE (Smart AI: Configure Models) or pass --user-data.
+` : `No models are configured${userData ? ` in ${path16.join(userData, "User", "settings.json")}` : ""}. Add them in Smart IDE (Smart AI: Configure Models) or pass --user-data.
 `);
     await auditLog.flush();
     return 0;
@@ -14586,7 +15534,7 @@ ${items.map((item, i) => `  ${i + 1}. ${item.label}${item.description ? dim(`  $
 `);
     return 2;
   }
-  const memento = fileMemento(path14.join(storage, "cli-state.json"));
+  const memento = fileMemento(path16.join(storage, "cli-state.json"));
   await memento.ready;
   setProjectHooks(new ProjectHooks(memento));
   const engine = new ContextEngine(new WorkspaceIndex());
@@ -14624,6 +15572,10 @@ ${items.map((item, i) => `  ${i + 1}. ${item.label}${item.description ? dim(`  $
     text: (text) => event({ type: "text", text }),
     thinking: () => void 0,
     notice: (text) => event({ type: "notice", text }),
+    questions: async (runId, id, questions) => {
+      event({ type: "questions", runId, id, questions });
+      return void 0;
+    },
     plan: async (runId, summary2, steps, checks) => {
       event({ type: "plan", runId, summary: summary2, steps, checks });
       return { approved: true, text: [summary2, ...steps.map((s, i) => `${i + 1}. ${s}`)].join("\n") };
@@ -14653,6 +15605,28 @@ ${items.map((item, i) => `  ${i + 1}. ${item.label}${item.description ? dim(`  $
       endText();
       out(`${dim(text)}
 `);
+    },
+    questions: async (_runId, _id, questions) => {
+      endText();
+      if (!rl) {
+        return void 0;
+      }
+      out(`
+${bold("A few questions before planning.")} ${dim("Type a number, your own answer, or press Enter to leave it to the agent.")}
+`);
+      const answers2 = [];
+      for (const [i, q] of questions.entries()) {
+        out(`
+${bold(`${questions.length > 1 ? `${i + 1}. ` : ""}${q.question}`)}
+${q.options.map((o, n) => `  ${n + 1}. ${o}`).join("\n")}
+`);
+        const reply = await question("> ");
+        if (reply === void 0) {
+          return void 0;
+        }
+        answers2.push(pickAnswer(reply, q.options));
+      }
+      return answers2;
     },
     plan: async (_runId, summary2, steps, checks) => {
       endText();
@@ -14726,6 +15700,7 @@ ${bold(step.title)}
     const run2 = new AgentRun(registry, engine, new Checkpoints(), ui, editorWorkspace());
     summary = await run2.run(options.task, [], cts.token, {
       ...options.refactor ? { refactor: true } : {},
+      ...options.debug ? { debug: true } : {},
       ...interactive ? {} : { unattended: { allowedCommands: settings["smartAI.agent.allowedCommands"] ?? [] } }
     });
   } catch (err3) {
