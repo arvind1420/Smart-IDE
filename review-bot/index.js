@@ -5188,6 +5188,11 @@ function findingId(path2, category, code) {
 ${category}
 ${code.replace(/\s+/g, " ").trim()}`).digest("hex").slice(0, 12);
 }
+function repeatsSecurityFinding(h, message, findings, earlier) {
+  const words = message.toLowerCase().replace(/[-\s]+/g, " ");
+  const known = /* @__PURE__ */ new Set([...findings.map((f) => f.id), ...earlier.reported.keys(), ...earlier.dismissed]);
+  return CATEGORIES.some((category) => category !== "other" && words.includes(category.replace(/-/g, " ")) && h.lines.some((line) => known.has(findingId(h.path, category, lineText(h, line)))));
+}
 function parseSecurityFindings(reply, hunks) {
   const parsed = parseJsonReply(reply);
   if (!parsed || !Array.isArray(parsed.findings)) {
@@ -5445,8 +5450,7 @@ ${SECURITY_ELSEWHERE}` : REVIEW_SYSTEM, prompt), hunks);
     if (!findings) {
       notes.push("The model did not reply in the expected format, so there are no findings to show.");
     }
-    const comments2 = findingComments(findings ?? [], hunks, s.minSeverity === "critical" ? "high" : s.minSeverity);
-    return { comments: comments2, hidden: (findings?.length ?? 0) - comments2.length, reviewed: included(prompt) };
+    return { findings: findings ?? [], reviewed: included(prompt) };
   };
   const vulnerabilities = async () => {
     const prompt = redactSecrets(securityPrompt(pr, { rules, securityRules: security.rules, files: security.files, earlier: security.earlier }, hunks));
@@ -5455,13 +5459,15 @@ ${SECURITY_ELSEWHERE}` : REVIEW_SYSTEM, prompt), hunks);
     if (!findings) {
       throw new Error("the model's security review couldn't be read, twice, so nothing was posted. Run the job again, or try another model.");
     }
-    const shown = (min) => securityComments([...secretFindings(hunks), ...findings.filter((f) => f.category !== "exposed-secret")], security.earlier, min, security.canFix);
-    const comments2 = shown(s.minSeverity);
-    return { comments: comments2, hidden: shown("low").length - comments2.length, reviewed: included(prompt) };
+    return { findings: [...secretFindings(hunks), ...findings.filter((f) => f.category !== "exposed-secret")], reviewed: included(prompt) };
   };
-  const none = { comments: [], hidden: 0, reviewed: hunks.length };
+  const none = { findings: [], reviewed: hunks.length };
   const [found, unsafe] = await Promise.all([s.mode === "security" ? none : general(), s.mode === "review" ? none : vulnerabilities()]);
-  const hidden = found.hidden + unsafe.hidden;
+  const others = found.findings.filter((f) => !repeatsSecurityFinding(hunks.find((h) => h.id === f.hunk), f.message, unsafe.findings, security.earlier));
+  const securityShown = (min) => securityComments(unsafe.findings, security.earlier, min, security.canFix);
+  const otherComments = findingComments(others, hunks, s.minSeverity === "critical" ? "high" : s.minSeverity);
+  const securityFindings = securityShown(s.minSeverity);
+  const hidden = others.length - otherComments.length + securityShown("low").length - securityFindings.length;
   if (hidden > 0) {
     notes.push(`${hidden} lower-severity ${hidden === 1 ? "finding is" : "findings are"} not shown (min-severity: ${s.minSeverity}).`);
   }
@@ -5469,9 +5475,9 @@ ${SECURITY_ELSEWHERE}` : REVIEW_SYSTEM, prompt), hunks);
   if (earlier) {
     notes.push(earlier);
   }
-  const comments = [...unsafe.comments, ...found.comments];
-  const body = botReviewBody({ findings: comments.length, security: unsafe.comments.length, mode: s.mode, reviewed: Math.min(found.reviewed, unsafe.reviewed), total: hunks.length, model: s.model, commit: pr.head, notes });
-  return { body, comments, securityFindings: unsafe.comments.length };
+  const comments = [...securityFindings, ...otherComments];
+  const body = botReviewBody({ findings: comments.length, security: securityFindings.length, mode: s.mode, reviewed: Math.min(found.reviewed, unsafe.reviewed), total: hunks.length, model: s.model, commit: pr.head, notes });
+  return { body, comments, securityFindings: securityFindings.length };
 }
 async function local(args) {
   const s = settings();
