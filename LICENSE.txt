@@ -1,0 +1,224 @@
+SMART IDE EARLY BETA LICENSE
+
+Version 1.0, 19 December 2026
+Copyright (c) 2026 Arvind Kumar Singh. All rights reserved.
+
+IN SHORT (the full terms below are what count):
+
+  * Smart IDE is an early beta release, for individual developers to try.
+  * You may use it only for personal, non-commercial purposes.
+  * Commercial use of any kind is strictly prohibited.
+  * This license ends on 30 June 2027. After that you must stop using this
+    beta, and its AI features turn off.
+  * It comes as is, with no warranty. It may have bugs, lose work or change
+    without notice.
+
+By installing, copying, accepting or using Smart IDE, you agree to this
+license. If you don't agree, don't install or use it.
+
+
+1. DEFINITIONS
+
+"Licensor" means Arvind Kumar Singh.
+
+"You" means the individual person who accepts this license. You may accept it
+only for yourself, not for a company or any other organization.
+
+"Software" means this early beta of Smart IDE, in any form, including its
+installers and updates, the Smart AI extension, the smart-ai terminal agent,
+the cloud agent and pull request review bot GitHub Actions, the Smart IDE
+themes, its documentation, and Licensor's changes and additions to Code - OSS.
+It does not include the Third-Party Components described in section 9.
+
+"Personal Use" means use by You, as an individual, on Your own behalf and
+outside any employment or business: for learning, experimenting, evaluating
+the Software for Your own interest, Your own hobby projects, and open-source
+projects that You do not use or offer for any commercial purpose.
+
+"Commercial Use" means any use that is not Personal Use, including any use
+that is for, on behalf of, or in connection with a business, employer, client
+or any other organization (whether a company, partnership, non-profit,
+educational institution or government body), or that is intended for, or
+directed toward, commercial advantage or money, directly or indirectly. It
+includes, for example:
+
+  (a) using the Software in Your job or for work You do for an employer;
+  (b) freelance, contract or consulting work, paid or expected to be paid;
+  (c) writing, testing, reviewing or maintaining code, products, services,
+      websites or apps that are sold, licensed, rented, used to earn money,
+      or owned by a business;
+  (d) using the Software within, or for evaluation by, any organization;
+  (e) offering the Software, or access to it, as or within a service;
+  (f) teaching, training or demonstrating with it for a fee; and
+  (g) selling, renting, lending or otherwise making money from the Software.
+
+
+2. LICENSE GRANT
+
+Subject to this license, Licensor grants You a personal, limited,
+non-exclusive, non-transferable, non-sublicensable and revocable license,
+until this license ends (section 5), to:
+
+  (a) install and use the Software on devices You own or control, solely for
+      Personal Use; and
+  (b) send Licensor feedback about it.
+
+Every right not expressly granted in this license is reserved by Licensor.
+
+
+3. RESTRICTIONS
+
+You must not, and must not help or allow anyone else to:
+
+  (a) use the Software for any Commercial Use;
+  (b) use the Software after this license has ended;
+  (c) copy, share, publish, distribute, sell, rent, lease, lend or sublicense
+      the Software, or make it available to anyone else, except that You may
+      tell others where to get it from Licensor;
+  (d) modify, adapt, translate or create derivative works of the Software, or
+      distribute any modified version of it;
+  (e) remove, hide or change any license notice, copyright notice or beta
+      marking in the Software;
+  (f) bypass, disable or interfere with the Software's license checks,
+      including its end date;
+  (g) use the Software, or anything learned from it, to build a competing
+      product; or
+  (h) use the Software in any way that breaks the law or the rights of
+      others.
+
+Restrictions (c) and (d) don't stop You from doing what applicable law
+expressly allows despite them, or what the license of a Third-Party Component
+allows for that component.
+
+
+4. BETA SOFTWARE
+
+The Software is a pre-release beta. It may contain errors, may not work as
+described, may lose or damage data, and may change, be suspended or be
+discontinued at any time without notice. Licensor has no obligation to
+provide support, updates or fixes. Keep backups of Your work, and review
+every change, command and pull request the Software's AI features make or
+suggest before relying on it.
+
+
+5. TERM AND TERMINATION
+
+This license starts when You first install, accept or use the Software and
+ends at 23:59 India Standard Time on 30 June 2027 (the "End Date"), unless it
+ends earlier as described here.
+
+Licensor may extend the End Date by releasing a new version of the Software
+with a later End Date. That version's license then applies to it.
+
+This license ends automatically, without notice, if You break any of its
+terms. Licensor may also end the beta, and this license, at any time by
+giving notice, for example on the Smart IDE website or GitHub repository.
+
+When this license ends, You must stop using the Software and delete all
+copies of it. The Software may turn its features off after the End Date.
+Sections 3, 4 and 6 to 12 continue to apply after this license ends.
+
+
+6. YOUR CODE, AI PROVIDERS AND FEEDBACK
+
+Licensor claims no ownership of the code, files or other content You create
+or open with the Software.
+
+The Software's AI features send content, such as code and prompts, to the AI
+model providers and other services that You choose and configure, using
+Your own accounts and keys. Those providers handle that content under their
+own terms, and You are responsible for complying with those terms and paying
+their charges.
+
+If You give Licensor feedback or suggestions, Licensor may use them for any
+purpose without any obligation to You.
+
+
+7. OWNERSHIP
+
+The Software is licensed, not sold. Licensor and its licensors keep all
+rights, title and interest in the Software, including all intellectual
+property rights. This license gives You no right to use the name "Smart IDE"
+or any other name, logo or trademark of Licensor.
+
+
+8. NO WARRANTY
+
+TO THE MAXIMUM EXTENT PERMITTED BY APPLICABLE LAW, THE SOFTWARE IS PROVIDED
+"AS IS" AND "AS AVAILABLE", WITH ALL FAULTS AND WITHOUT WARRANTY OF ANY KIND,
+EXPRESS OR IMPLIED, INCLUDING ANY WARRANTY OF MERCHANTABILITY, FITNESS FOR A
+PARTICULAR PURPOSE, TITLE, NON-INFRINGEMENT, ACCURACY, SECURITY OR
+UNINTERRUPTED OPERATION. CODE, COMMANDS, ANSWERS AND OTHER OUTPUT PRODUCED BY
+THE SOFTWARE'S AI FEATURES MAY BE WRONG, INSECURE OR HARMFUL, AND YOU USE
+THEM AT YOUR OWN RISK.
+
+
+9. THIRD-PARTY COMPONENTS
+
+The Software includes "Code - OSS" by Microsoft Corporation, licensed under
+the MIT License reproduced at the end of this file, and other open-source
+components listed in ThirdPartyNotices.txt and in the files that come with
+them ("Third-Party Components"). Each Third-Party Component is licensed to
+You under its own license, and nothing in this license limits the rights
+that license gives You for that component.
+
+Smart IDE is not affiliated with, sponsored by or endorsed by Microsoft.
+Visual Studio Code is a trademark of Microsoft Corporation.
+
+
+10. LIMITATION OF LIABILITY
+
+TO THE MAXIMUM EXTENT PERMITTED BY APPLICABLE LAW, LICENSOR WILL NOT BE
+LIABLE FOR ANY INDIRECT, INCIDENTAL, SPECIAL, CONSEQUENTIAL, EXEMPLARY OR
+PUNITIVE DAMAGES, OR FOR ANY LOSS OF DATA, CODE, PROFITS, REVENUE, BUSINESS
+OR GOODWILL, ARISING OUT OF OR RELATING TO THE SOFTWARE OR THIS LICENSE,
+HOWEVER CAUSED AND UNDER ANY THEORY OF LIABILITY, EVEN IF ADVISED OF THEIR
+POSSIBILITY. LICENSOR'S TOTAL LIABILITY FOR ALL CLAIMS RELATING TO THE
+SOFTWARE OR THIS LICENSE WILL NOT EXCEED THE AMOUNT YOU PAID LICENSOR FOR THE
+SOFTWARE, IF ANY.
+
+
+11. GOVERNING LAW
+
+This license is governed by the laws of India, without regard to its
+conflict of laws rules. The courts of India have exclusive jurisdiction over
+any dispute arising out of or relating to it.
+
+
+12. GENERAL
+
+This license is the entire agreement between You and Licensor about the
+Software and replaces any earlier understanding about it. If any part of it
+can't be enforced, the rest still applies, and that part is enforced as far
+as the law allows. Licensor not enforcing a term isn't a waiver of it. You
+may not transfer this license. Licensor may transfer it.
+
+Commercial licenses are not offered during the beta. For questions about
+this license, open an issue at https://github.com/arvind1420/Smart-IDE.
+
+
+===============================================================================
+
+Code - OSS
+
+MIT License
+
+Copyright (c) 2015 - present Microsoft Corporation
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.
